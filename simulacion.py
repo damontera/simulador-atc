@@ -23,7 +23,11 @@ class Aeronave:
         self.x = self.x + delta_x
         self.y = self.y + delta_y
 
-avion1=Aeronave(0,0,90,250,"IBE1234")
-for i in range(5):
-    avion1.mover(1)
-    print(avion1.indicativo,avion1.x,avion1.y)
+avion1 = Aeronave(0, 0, 90, 250, "IBE1234")
+avion2 = Aeronave(10, 5, 180, 300, "VLG5678")
+avion3 = Aeronave(-5, 8, 45, 220, "RYR9012")
+
+aeronaves = [avion1, avion2, avion3]
+for aeronave in aeronaves:
+    aeronave.mover(1)
+    print(aeronave.indicativo,aeronave.x,aeronave.y)
