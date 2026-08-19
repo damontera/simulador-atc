@@ -8,11 +8,12 @@ def calcular_desplazamiento(rumbo_grados, velocidad, dt):
 
 
 class Aeronave:
-    def __init__(self, x, y, rumbo, velocidad, indicativo):
+    def __init__(self, x, y, rumbo, velocidad,altitud, indicativo):
         self.x = x
         self.y = y
         self.rumbo = rumbo
         self.velocidad = velocidad
+        self.altitud = altitud
         self.indicativo = indicativo
 
     def mover(self, dt):
@@ -22,21 +23,30 @@ class Aeronave:
         delta_y = self.velocidad * dt_horas * math.cos(rumbo_radianes)
         self.x = self.x + delta_x
         self.y = self.y + delta_y
+
     def cambiar_rumbo(self,nuevo_rumbo):
         self.rumbo = nuevo_rumbo
+
     def cambiar_velocidad(self, nueva_velocidad):
         self.velocidad = nueva_velocidad
 
-avion1 = Aeronave(0, 0, 90, 250, "IBE1234")
-avion2 = Aeronave(10, 5, 180, 300, "VLG5678")
-avion3 = Aeronave(-5, 8, 45, 220, "RYR9012")
+    def cambiar_altitud(self, nueva_altitud):
+        self.altitud = nueva_altitud
 
+avion1 = Aeronave(0, 0, 90, 250, 32000, "IBE1234")
+avion2 = Aeronave(10, 5, 180, 300,35000, "VLG5678")
+avion3 = Aeronave(-5, 8, 45, 220,30000, "RYR9012")
 aeronaves = [avion1, avion2, avion3]
-for aeronave in aeronaves:
-    aeronave.mover(1)
-    print(aeronave.indicativo,aeronave.x,aeronave.y,aeronave.velocidad)
-avion1.cambiar_rumbo(270)
-avion1.cambiar_velocidad(300)
-avion1.mover(1)
-print(avion1.indicativo, avion1.x, avion1.y,avion1.velocidad)
 
+tiempo_total = 60
+tiempo_actual = 0
+
+while tiempo_actual < tiempo_total:
+    for aeronave in aeronaves:
+        aeronave.mover(1)
+
+    if tiempo_actual % 10 == 0:
+        for aeronave in aeronaves:
+            print(tiempo_actual, aeronave.indicativo, round(aeronave.x, 2), round(aeronave.y, 2),aeronave.altitud)
+
+    tiempo_actual = tiempo_actual + 1
