@@ -8,12 +8,15 @@ def calcular_desplazamiento(rumbo_grados, velocidad, dt):
 
 
 class Aeronave:
-    def __init__(self, x, y, rumbo, velocidad,altitud, indicativo):
+    def __init__(self, x, y, rumbo, velocidad,altitud, ratio_ascenso, ratio_descenso,indicativo):
         self.x = x
         self.y = y
         self.rumbo = rumbo
         self.velocidad = velocidad
         self.altitud = altitud
+        self.altitud_objetivo=altitud
+        self.ratio_ascenso=ratio_ascenso
+        self.ratio_descenso=ratio_descenso
         self.indicativo = indicativo
 
     def mover(self, dt):
@@ -24,6 +27,15 @@ class Aeronave:
         self.x = self.x + delta_x
         self.y = self.y + delta_y
 
+        if self.altitud < self.altitud_objetivo:
+            cambio_maximo = (self.ratio_ascenso / 60) * dt
+            falta = self.altitud_objetivo - self.altitud
+            self.altitud = self.altitud + min(cambio_maximo, falta)
+        elif self.altitud > self.altitud_objetivo:
+            cambio_maximo = (self.ratio_descenso / 60) * dt
+            falta = self.altitud - self.altitud_objetivo
+            self.altitud = self.altitud - min(cambio_maximo, falta)
+
     def cambiar_rumbo(self,nuevo_rumbo):
         self.rumbo = nuevo_rumbo
 
@@ -31,11 +43,12 @@ class Aeronave:
         self.velocidad = nueva_velocidad
 
     def cambiar_altitud(self, nueva_altitud):
-        self.altitud = nueva_altitud
+        self.altitud_objetivo = nueva_altitud
 
-avion1 = Aeronave(0, 0, 90, 250, 32000, "IBE1234")
-avion2 = Aeronave(10, 5, 180, 300,35000, "VLG5678")
-avion3 = Aeronave(-5, 8, 45, 220,30000, "RYR9012")
+avion1 = Aeronave(0, 0, 90, 250, 32000, 1500, 1800, "IBE1234")
+avion2 = Aeronave(10, 5, 180, 300,35000, 1500, 1800, "VLG5678")
+avion3 = Aeronave(-5, 8, 45, 220,30000, 1500, 1800,"RYR9012")
+avion1.cambiar_altitud(31000)
 aeronaves = [avion1, avion2, avion3]
 
 tiempo_total = 60
