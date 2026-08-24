@@ -39,6 +39,10 @@ while ejecutando:
         pygame.draw.circle(pantalla, (255, 255, 255), (pixel_x, pixel_y), 5)
         texto = fuente.render(f"{aeronave.indicativo} FL{aeronave.altitud / 100:.0f}", True, (255, 255, 255))
         pantalla.blit(texto, (pixel_x + 10, pixel_y))
+    dimension_aeropuerto=20
+    x_aeropuerto=ancho//2 - dimension_aeropuerto/2
+    y_aeropuerto= alto//2 - dimension_aeropuerto/2
+    pygame.draw.rect(pantalla,(0,0,255),(x_aeropuerto, y_aeropuerto, dimension_aeropuerto, dimension_aeropuerto))
 
     pygame.display.flip()
     reloj.tick(60)
