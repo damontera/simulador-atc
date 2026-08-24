@@ -5,13 +5,14 @@ pygame.init()
 
 ancho = 800
 alto = 600
+radio_espacio_aereo_mn = 40
 pantalla = pygame.display.set_mode((ancho, alto))
 pygame.display.set_caption("Radar ATC")
 fuente = pygame.font.Font(None, 20)
 reloj = pygame.time.Clock()
 
-escala = 15
-
+escala =alto/(2*radio_espacio_aereo_mn)
+print("Escala calculada:", escala)
 
 def convertir_a_pixeles(x, y, ancho, alto, escala):
     pixel_x = ancho // 2 + (x * escala)
