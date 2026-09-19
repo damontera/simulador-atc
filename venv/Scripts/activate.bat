@@ -8,7 +8,7 @@ if defined _OLD_CODEPAGE (
     "%SystemRoot%\System32\chcp.com" 65001 > nul
 )
 
-set "VIRTUAL_ENV=C:\Users\iagov\OneDrive\Escritorio\PYTHON\ATC\venv"
+set "VIRTUAL_ENV=C:\Users\iagoj_i3mb2d0\Desktop\PYTHON\ATC\venv"
 
 if not defined PROMPT set PROMPT=$P$G
 
