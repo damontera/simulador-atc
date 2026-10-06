@@ -32,7 +32,10 @@ avion3 = Aeronave(-5, 8, 45, 220, 30000, 1500, 1800, "RYR9012")
 aeronaves = [avion1, avion2, avion3]
 
 angulo_barrido = 0
-aeronave_seleccionada=None
+aeronave_seleccionada= None
+modo_entrada = None
+texto_entrada = ""
+
 
 ejecutando = True
 while ejecutando:
@@ -57,6 +60,33 @@ while ejecutando:
                     break
             if not click_en_aeronave:
                 aeronave_seleccionada = None
+        if evento.type == pygame.KEYDOWN: 
+            if aeronave_seleccionada is not None:
+                if modo_entrada is None:
+                    if evento.key== pygame.K_h:
+                        modo_entrada ="rumbo"
+                        texto_entrada = ""
+                        print("Modo:", modo_entrada)
+                else:
+                    print("Tecla:", evento.key, "texto:", texto_entrada)
+                    if evento.key == pygame.K_RETURN or evento.key == pygame.K_KP_ENTER:
+                        if texto_entrada != "":
+                            aeronave_seleccionada.cambiar_rumbo(int(texto_entrada))
+                            print("Rumbo aplicado:", texto_entrada)
+                        modo_entrada = None
+                        texto_entrada = ""
+                    elif evento.key == pygame.K_BACKSPACE:
+                        texto_entrada = texto_entrada[:-1]
+                        print("Texto:", texto_entrada)
+                    elif evento.key == pygame.K_ESCAPE:
+                        modo_entrada = None
+                        texto_entrada = ""
+                        print("Cancelado")
+                    elif evento.unicode.isdigit():
+                        texto_entrada = texto_entrada + evento.unicode
+                        print("Texto:", texto_entrada)
+
+
 
     pantalla.blit(fundido, (0, 0))
 
