@@ -4,7 +4,10 @@ from simulacion import Aeronave
 
 pygame.init()
 
-ancho = 800
+
+ancho_radar= 800
+ancho_panel=300 #para añadir panel lateral en el que se verán las aeronaves 
+ancho = ancho_radar +ancho_panel
 alto = 600
 radio_espacio_aereo_mn = 40
 
@@ -47,7 +50,7 @@ while ejecutando:
             mouse_x, mouse_y = evento.pos
             click_en_aeronave=False
             for aeronave in aeronaves:
-                pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho, alto, escala)
+                pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
                 distancia = math.sqrt((mouse_x - pixel_x) ** 2 + (mouse_y - pixel_y) ** 2)
                 if distancia < 10:
                     click_en_aeronave = True # cambiar umbral de selección si no se puede sellecionar por velocidad
@@ -68,7 +71,7 @@ while ejecutando:
                         texto_entrada = ""
                         print("Modo:", modo_entrada)
                 else:
-                    print("Tecla:", evento.key, "texto:", texto_entrada)
+                    
                     if evento.key == pygame.K_RETURN or evento.key == pygame.K_KP_ENTER:
                         if texto_entrada != "":
                             aeronave_seleccionada.cambiar_rumbo(int(texto_entrada))
@@ -92,7 +95,7 @@ while ejecutando:
 
     for aeronave in aeronaves:
         aeronave.mover(1 / 60)
-        pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho, alto, escala)
+        pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
         pygame.draw.circle(pantalla, (255, 255, 255), (pixel_x, pixel_y), 5)
 
         if aeronave==aeronave_seleccionada:
@@ -101,10 +104,10 @@ while ejecutando:
         texto = fuente.render(f"{aeronave.indicativo} FL{aeronave.altitud / 100:.0f}", True, (255, 255, 255))
         pantalla.blit(texto, (pixel_x + 10, pixel_y))
 
-    pygame.draw.circle(pantalla, (0, 100, 0), (ancho // 2, alto // 2), radio_pixeles, 1)
+    pygame.draw.circle(pantalla, (0, 100, 0), (ancho_radar // 2, alto // 2), radio_pixeles, 1)
 
     dimension_aeropuerto=20
-    x_aeropuerto=ancho//2 - dimension_aeropuerto/2
+    x_aeropuerto=ancho_radar//2 - dimension_aeropuerto/2
     y_aeropuerto= alto//2 - dimension_aeropuerto/2
     pygame.draw.rect(pantalla,(0,0,255),(x_aeropuerto, y_aeropuerto, dimension_aeropuerto, dimension_aeropuerto))
 
@@ -114,11 +117,15 @@ while ejecutando:
         angulo_barrido = angulo_barrido - 360
 
     angulo_radianes = math.radians(angulo_barrido)
-    punto_final_x = ancho // 2 + radio_pixeles * math.sin(angulo_radianes)
+    punto_final_x = ancho_radar // 2 + radio_pixeles * math.sin(angulo_radianes)
     punto_final_y = alto // 2 - radio_pixeles * math.cos(angulo_radianes)
 
-    pygame.draw.line(pantalla, (0, 150, 0), (ancho // 2, alto // 2), (punto_final_x, punto_final_y), 4)
+    pygame.draw.line(pantalla, (0, 150, 0), (ancho_radar // 2, alto // 2), (punto_final_x, punto_final_y), 4)
 
+    if modo_entrada is not None:
+        texto_modo=fuente.render(f"{modo_entrada.upper()}: {texto_entrada}", True, (255, 255, 0))
+        pantalla.blit(texto_modo,(10,10))
+        
     pygame.display.flip()
     reloj.tick(60)
 
