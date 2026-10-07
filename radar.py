@@ -121,6 +121,22 @@ while ejecutando:
     punto_final_y = alto // 2 - radio_pixeles * math.cos(angulo_radianes)
 
     pygame.draw.line(pantalla, (0, 150, 0), (ancho_radar // 2, alto // 2), (punto_final_x, punto_final_y), 4)
+    # Panel lateral: fondo sólido para tapar la estela del fundido
+    pygame.draw.rect(pantalla, (50, 50, 60), (ancho_radar, 0, ancho_panel, alto))
+
+    # Una fila por aeronave
+    for i, aeronave in enumerate(aeronaves):
+        y_fila = 20 + i * 30
+        linea = f"{aeronave.indicativo}  HDG {aeronave.rumbo:.0f}  {aeronave.velocidad:.0f}kt  FL{aeronave.altitud / 100:.0f}"
+
+        if aeronave == aeronave_seleccionada:
+            pygame.draw.rect(pantalla, (70, 70, 20), (ancho_radar + 5, y_fila - 5, ancho_panel - 10, 24))
+            color_texto = (255, 255, 0)
+        else:
+            color_texto = (255, 255, 255)
+
+        texto_fila = fuente.render(linea, True, color_texto)
+        pantalla.blit(texto_fila, (ancho_radar + 10, y_fila))
 
     if modo_entrada is not None:
         texto_modo=fuente.render(f"{modo_entrada.upper()}: {texto_entrada}", True, (255, 255, 0))
