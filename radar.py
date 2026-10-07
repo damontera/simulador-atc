@@ -10,6 +10,7 @@ ancho_panel=300 #para añadir panel lateral en el que se verán las aeronaves
 ancho = ancho_radar +ancho_panel
 alto = 600
 radio_espacio_aereo_mn = 40
+factor_tiempo = 10
 
 pantalla = pygame.display.set_mode((ancho, alto))
 pygame.display.set_caption("Radar ATC")
@@ -106,7 +107,7 @@ while ejecutando:
     pantalla.blit(fundido, (0, 0))
 
     for aeronave in aeronaves:
-        aeronave.mover(1 / 60)
+        aeronave.mover(factor_tiempo/ 60)
         pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
         pygame.draw.circle(pantalla, (255, 255, 255), (pixel_x, pixel_y), 5)
 
