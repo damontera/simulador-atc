@@ -48,21 +48,33 @@ while ejecutando:
 
         if evento.type == pygame.MOUSEBUTTONDOWN:
             mouse_x, mouse_y = evento.pos
-            click_en_aeronave=False
-            for aeronave in aeronaves:
-                pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
-                distancia = math.sqrt((mouse_x - pixel_x) ** 2 + (mouse_y - pixel_y) ** 2)
-                if distancia < 10:
-                    click_en_aeronave = True # cambiar umbral de selección si no se puede sellecionar por velocidad
-                    if aeronave_seleccionada == aeronave:
-                        aeronave_seleccionada = None
-                    else:
-                        aeronave_seleccionada = aeronave
-                        print("Seleccionada:", aeronave.indicativo)
-                    
-                    break
-            if not click_en_aeronave:
-                aeronave_seleccionada = None
+
+            if mouse_x >= ancho_radar:
+                # Clic en el panel lateral
+                for i, aeronave in enumerate(aeronaves):
+                    y_fila = 20 + i * 30
+                    if y_fila - 5 <= mouse_y <= y_fila + 19:
+                        if aeronave_seleccionada == aeronave:
+                            aeronave_seleccionada = None
+                        else:
+                            aeronave_seleccionada = aeronave
+                        break
+            else:
+                # Clic en el radar
+                click_en_aeronave = False
+                for aeronave in aeronaves:
+                    pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
+                    distancia = math.sqrt((mouse_x - pixel_x) ** 2 + (mouse_y - pixel_y) ** 2)
+                    if distancia < 10:
+                        click_en_aeronave = True
+                        if aeronave_seleccionada == aeronave:
+                            aeronave_seleccionada = None
+                        else:
+                            aeronave_seleccionada = aeronave
+                            print("Seleccionada:", aeronave.indicativo)
+                        break
+                if not click_en_aeronave:
+                    aeronave_seleccionada = None
         if evento.type == pygame.KEYDOWN: 
             if aeronave_seleccionada is not None:
                 if modo_entrada is None:
@@ -137,6 +149,8 @@ while ejecutando:
 
         texto_fila = fuente.render(linea, True, color_texto)
         pantalla.blit(texto_fila, (ancho_radar + 10, y_fila))
+        y_separador = y_fila + 22
+        pygame.draw.line(pantalla, (80, 80, 90), (ancho_radar + 5, y_separador), (ancho - 5, y_separador), 1)
 
     if modo_entrada is not None:
         texto_modo=fuente.render(f"{modo_entrada.upper()}: {texto_entrada}", True, (255, 255, 0))
