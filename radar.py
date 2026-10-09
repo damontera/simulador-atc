@@ -72,10 +72,14 @@ while ejecutando:
                             aeronave_seleccionada = None
                         else:
                             aeronave_seleccionada = aeronave
+                            modo_entrada = None
+                            texto_entrada = ""
                             print("Seleccionada:", aeronave.indicativo)
                         break
                 if not click_en_aeronave:
                     aeronave_seleccionada = None
+                    modo_entrada = None
+                    texto_entrada = ""
         if evento.type == pygame.KEYDOWN: 
             if aeronave_seleccionada is not None:
                 if modo_entrada is None:
