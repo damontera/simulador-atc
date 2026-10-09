@@ -94,8 +94,12 @@ while ejecutando:
                     
                     if evento.key == pygame.K_RETURN or evento.key == pygame.K_KP_ENTER:
                         if texto_entrada != "":
-                            aeronave_seleccionada.cambiar_rumbo(int(texto_entrada))
-                            print("Rumbo aplicado:", texto_entrada)
+                            if modo_entrada=="rumbo":
+                                aeronave_seleccionada.cambiar_rumbo(int(texto_entrada))
+                                print("Rumbo aplicado:", texto_entrada)
+                            elif modo_entrada=="velocidad":
+                                aeronave_seleccionada.cambiar_velocidad(int(texto_entrada))
+                                print("Velocidad aplicada:", texto_entrada)
                         modo_entrada = None
                         texto_entrada = ""
                     elif evento.key == pygame.K_BACKSPACE:
