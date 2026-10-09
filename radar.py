@@ -90,6 +90,9 @@ while ejecutando:
                     elif evento.key== pygame.K_v:
                         modo_entrada="velocidad"
                         texto_entrada=""
+                    elif evento.key==pygame.K_a:
+                        modo_entrada="altitud"
+                        texto_entrada=""
                 else:
                     
                     if evento.key == pygame.K_RETURN or evento.key == pygame.K_KP_ENTER:
@@ -100,6 +103,9 @@ while ejecutando:
                             elif modo_entrada=="velocidad":
                                 aeronave_seleccionada.cambiar_velocidad(int(texto_entrada))
                                 print("Velocidad aplicada:", texto_entrada)
+                            elif modo_entrada=="altitud":
+                                aeronave_seleccionada.cambiar_altitud(int(texto_entrada))
+                                print("Altitud aplicada:", texto_entrada)
                         modo_entrada = None
                         texto_entrada = ""
                     elif evento.key == pygame.K_BACKSPACE:
