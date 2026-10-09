@@ -87,6 +87,9 @@ while ejecutando:
                         modo_entrada ="rumbo"
                         texto_entrada = ""
                         print("Modo:", modo_entrada)
+                    elif evento.key== pygame.K_v:
+                        modo_entrada="velocidad"
+                        texto_entrada=""
                 else:
                     
                     if evento.key == pygame.K_RETURN or evento.key == pygame.K_KP_ENTER:
