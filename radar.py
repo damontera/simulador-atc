@@ -22,7 +22,6 @@ fundido.fill((0, 0, 0))
 
 escala =alto/(2*radio_espacio_aereo_mn)
 radio_pixeles = radio_espacio_aereo_mn * escala
-print("Escala calculada:", escala)
 
 def convertir_a_pixeles(x, y, ancho, alto, escala):
     pixel_x = ancho // 2 + (x * escala)
@@ -74,7 +73,6 @@ while ejecutando:
                             aeronave_seleccionada = aeronave
                             modo_entrada = None
                             texto_entrada = ""
-                            print("Seleccionada:", aeronave.indicativo)
                         break
                 if not click_en_aeronave:
                     aeronave_seleccionada = None
@@ -83,41 +81,37 @@ while ejecutando:
         if evento.type == pygame.KEYDOWN: 
             if aeronave_seleccionada is not None:
                 if modo_entrada is None:
-                    if evento.key== pygame.K_h:
+                    if evento.key == pygame.K_ESCAPE:
+                            aeronave_seleccionada = None                   
+                    elif evento.key== pygame.K_h:
                         modo_entrada ="rumbo"
                         texto_entrada = ""
-                        print("Modo:", modo_entrada)
                     elif evento.key== pygame.K_v:
                         modo_entrada="velocidad"
                         texto_entrada=""
                     elif evento.key==pygame.K_a:
                         modo_entrada="altitud"
                         texto_entrada=""
+
                 else:
                     
                     if evento.key == pygame.K_RETURN or evento.key == pygame.K_KP_ENTER:
                         if texto_entrada != "":
                             if modo_entrada=="rumbo":
                                 aeronave_seleccionada.cambiar_rumbo(int(texto_entrada))
-                                print("Rumbo aplicado:", texto_entrada)
                             elif modo_entrada=="velocidad":
                                 aeronave_seleccionada.cambiar_velocidad(int(texto_entrada))
-                                print("Velocidad aplicada:", texto_entrada)
                             elif modo_entrada=="altitud":
                                 aeronave_seleccionada.cambiar_altitud(int(texto_entrada))
-                                print("Altitud aplicada:", texto_entrada)
                         modo_entrada = None
                         texto_entrada = ""
                     elif evento.key == pygame.K_BACKSPACE:
                         texto_entrada = texto_entrada[:-1]
-                        print("Texto:", texto_entrada)
                     elif evento.key == pygame.K_ESCAPE:
                         modo_entrada = None
                         texto_entrada = ""
-                        print("Cancelado")
                     elif evento.unicode.isdigit():
                         texto_entrada = texto_entrada + evento.unicode
-                        print("Texto:", texto_entrada)
 
 
 
