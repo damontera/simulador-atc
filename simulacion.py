@@ -1,4 +1,5 @@
 import math
+import random
 
 def calcular_desplazamiento(rumbo_grados, velocidad, dt):
     rumbo_radianes = math.radians(rumbo_grados)
@@ -45,21 +46,34 @@ class Aeronave:
     def cambiar_altitud(self, nueva_altitud):
         self.altitud_objetivo = nueva_altitud
 
-avion1 = Aeronave(0, 0, 90, 250, 32000, 1500, 1800, "IBE1234")
-avion2 = Aeronave(10, 5, 180, 300,35000, 1500, 1800, "VLG5678")
-avion3 = Aeronave(-5, 8, 45, 220,30000, 1500, 1800,"RYR9012")
-avion1.cambiar_altitud(31000)
-aeronaves = [avion1, avion2, avion3]
+def crear_aeronave_aleatoria(radio,t_entrada):
+    angulo=random.randrange(0,360,5)
+    x=radio*math.sin(math.radians(angulo))
+    y=radio*math.cos(math.radians(angulo))
 
-tiempo_total = 60
-tiempo_actual = 0
+    rumbo= (angulo +180 +random.randrange(-25,26,5))%360
+    velocidad=random.randrange(200,400,5)
+    altitud=random.randrange(8000,36001,1000)
+    indicativo=random.choice(["IBE","RYR","VLG","AEA","TVF"]) + str(random.randint(1000,9999))
+    return Aeronave(x,y,rumbo,velocidad,altitud,1500,1800,indicativo,t_entrada)
 
-while tiempo_actual < tiempo_total:
-    for aeronave in aeronaves:
-        aeronave.mover(1)
+if __name__ == "__main__":
 
-    if tiempo_actual % 10 == 0:
+    avion1 = Aeronave(0, 0, 90, 250, 32000, 1500, 1800, "IBE1234")
+    avion2 = Aeronave(10, 5, 180, 300,35000, 1500, 1800, "VLG5678")
+    avion3 = Aeronave(-5, 8, 45, 220,30000, 1500, 1800,"RYR9012")
+    avion1.cambiar_altitud(31000)
+    aeronaves = [avion1, avion2, avion3]
+
+    tiempo_total = 60
+    tiempo_actual = 0
+
+    while tiempo_actual < tiempo_total:
         for aeronave in aeronaves:
-            print(tiempo_actual, aeronave.indicativo, round(aeronave.x, 2), round(aeronave.y, 2),aeronave.altitud)
+            aeronave.mover(1)
 
-    tiempo_actual = tiempo_actual + 1
+        if tiempo_actual % 10 == 0:
+            for aeronave in aeronaves:
+                print(tiempo_actual, aeronave.indicativo, round(aeronave.x, 2), round(aeronave.y, 2),aeronave.altitud)
+
+        tiempo_actual = tiempo_actual + 1

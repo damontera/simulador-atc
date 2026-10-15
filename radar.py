@@ -1,6 +1,6 @@
 import math
 import pygame
-from simulacion import Aeronave
+from simulacion import Aeronave, crear_aeronave_aleatoria
 
 pygame.init()
 
@@ -27,12 +27,12 @@ def convertir_a_pixeles(x, y, ancho, alto, escala):
     pixel_x = ancho // 2 + (x * escala)
     pixel_y = alto // 2 - (y * escala)
     return pixel_x, pixel_y
-
-
-avion1 = Aeronave(0, 0, 90, 250, 32000, 1500, 1800, "IBE1234",0)
-avion2 = Aeronave(10, 5, 180, 300, 35000, 1500, 1800, "VLG5678",200)
-avion3 = Aeronave(-5, 8, 45, 220, 30000, 1500, 1800, "RYR9012",400)
-aeronaves = [avion1, avion2, avion3]
+#Motor creador de aeronaves dados el numeroi de las mismas y el tiempo de separación entre cada una de ellas. Se crean en el borde del radar.
+numero_de_aeronaves=10
+tiempo_entre_apariciones=150
+aeronaves=[]
+for i in range(numero_de_aeronaves):
+    aeronaves.append(crear_aeronave_aleatoria(radio_espacio_aereo_mn, i*tiempo_entre_apariciones))
 
 angulo_barrido = 0
 aeronave_seleccionada= None
@@ -133,6 +133,14 @@ while ejecutando:
 
         texto = fuente.render(f"{aeronave.indicativo} FL{aeronave.altitud / 100:.0f}", True, (255, 255, 255))
         pantalla.blit(texto, (pixel_x + 10, pixel_y))
+    for aeronave in activas:
+            distancia_centro = math.sqrt(aeronave.x ** 2 + aeronave.y ** 2)
+            if distancia_centro > radio_espacio_aereo_mn + 1:
+                aeronaves.remove(aeronave)
+                if aeronave == aeronave_seleccionada:
+                    aeronave_seleccionada = None
+                    modo_entrada = None
+                    texto_entrada = ""
 
     pygame.draw.circle(pantalla, (0, 100, 0), (ancho_radar // 2, alto // 2), radio_pixeles, 1)
 
