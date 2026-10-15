@@ -29,19 +29,24 @@ def convertir_a_pixeles(x, y, ancho, alto, escala):
     return pixel_x, pixel_y
 
 
-avion1 = Aeronave(0, 0, 90, 250, 32000, 1500, 1800, "IBE1234")
-avion2 = Aeronave(10, 5, 180, 300, 35000, 1500, 1800, "VLG5678")
-avion3 = Aeronave(-5, 8, 45, 220, 30000, 1500, 1800, "RYR9012")
+avion1 = Aeronave(0, 0, 90, 250, 32000, 1500, 1800, "IBE1234",0)
+avion2 = Aeronave(10, 5, 180, 300, 35000, 1500, 1800, "VLG5678",200)
+avion3 = Aeronave(-5, 8, 45, 220, 30000, 1500, 1800, "RYR9012",400)
 aeronaves = [avion1, avion2, avion3]
 
 angulo_barrido = 0
 aeronave_seleccionada= None
 modo_entrada = None
 texto_entrada = ""
-
-
+tiempo_simulado = 0
 ejecutando = True
+
 while ejecutando:
+    tiempo_simulado = tiempo_simulado + factor_tiempo / 60
+    activas=[]
+    for aeronave in aeronaves:
+        if tiempo_simulado >= aeronave.t_entrada:
+            activas.append(aeronave)
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT:
             ejecutando = False
@@ -51,7 +56,7 @@ while ejecutando:
 
             if mouse_x >= ancho_radar:
                 # Clic en el panel lateral
-                for i, aeronave in enumerate(aeronaves):
+                for i, aeronave in enumerate(activas):
                     y_fila = 20 + i * 30
                     if y_fila - 5 <= mouse_y <= y_fila + 19:
                         if aeronave_seleccionada == aeronave:
@@ -62,7 +67,7 @@ while ejecutando:
             else:
                 # Clic en el radar
                 click_en_aeronave = False
-                for aeronave in aeronaves:
+                for aeronave in activas:
                     pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
                     distancia = math.sqrt((mouse_x - pixel_x) ** 2 + (mouse_y - pixel_y) ** 2)
                     if distancia < 10:
@@ -117,7 +122,8 @@ while ejecutando:
 
     pantalla.blit(fundido, (0, 0))
 
-    for aeronave in aeronaves:
+
+    for aeronave in activas:
         aeronave.mover(factor_tiempo/ 60)
         pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
         pygame.draw.circle(pantalla, (255, 255, 255), (pixel_x, pixel_y), 5)
@@ -149,7 +155,7 @@ while ejecutando:
     pygame.draw.rect(pantalla, (50, 50, 60), (ancho_radar, 0, ancho_panel, alto))
 
     # Una fila por aeronave
-    for i, aeronave in enumerate(aeronaves):
+    for i, aeronave in enumerate(activas):
         y_fila = 20 + i * 30
         linea = f"{aeronave.indicativo}  HDG {aeronave.rumbo:.0f}  {aeronave.velocidad:.0f}kt  FL{aeronave.altitud / 100:.0f}"
 

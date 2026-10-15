@@ -8,7 +8,7 @@ def calcular_desplazamiento(rumbo_grados, velocidad, dt):
 
 
 class Aeronave:
-    def __init__(self, x, y, rumbo, velocidad,altitud, ratio_ascenso, ratio_descenso,indicativo):
+    def __init__(self, x, y, rumbo, velocidad,altitud, ratio_ascenso, ratio_descenso,indicativo, t_entrada=0):
         self.x = x
         self.y = y
         self.rumbo = rumbo
@@ -18,7 +18,7 @@ class Aeronave:
         self.ratio_ascenso=ratio_ascenso
         self.ratio_descenso=ratio_descenso
         self.indicativo = indicativo
-
+        self.t_entrada = t_entrada
     def mover(self, dt):
         dt_horas=dt/3600
         rumbo_radianes = math.radians(self.rumbo)
