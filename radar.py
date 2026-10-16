@@ -16,9 +16,13 @@ pantalla = pygame.display.set_mode((ancho, alto))
 pygame.display.set_caption("Radar ATC")
 fuente = pygame.font.Font(None, 20)
 reloj = pygame.time.Clock()
-fundido = pygame.Surface((ancho, alto))
+color_fondo = (7, 13, 10)
+fundido = pygame.Surface((ancho_radar, alto))
 fundido.set_alpha(10)
-fundido.fill((0, 0, 0))
+fundido.fill(color_fondo)
+
+estela = pygame.Surface((ancho_radar, alto))
+estela.fill(color_fondo)
 
 escala =alto/(2*radio_espacio_aereo_mn)
 radio_pixeles = radio_espacio_aereo_mn * escala
@@ -27,6 +31,21 @@ def convertir_a_pixeles(x, y, ancho, alto, escala):
     pixel_x = ancho // 2 + (x * escala)
     pixel_y = alto // 2 - (y * escala)
     return pixel_x, pixel_y
+rumbo_pista=296
+longitud_pista_mn=3215/1852
+longitud_eje_mn=15
+
+dir_x=math.sin(math.radians(rumbo_pista))
+dir_y=math.cos(math.radians(rumbo_pista))
+
+umbral_x = -dir_x * longitud_pista_mn / 2
+umbral_y = -dir_y * longitud_pista_mn / 2
+final_pista_x = dir_x * longitud_pista_mn / 2
+final_pista_y = dir_y * longitud_pista_mn / 2
+
+inicio_eje_x = umbral_x - dir_x * longitud_eje_mn
+inicio_eje_y = umbral_y - dir_y * longitud_eje_mn
+
 #Motor creador de aeronaves dados el numeroi de las mismas y el tiempo de separación entre cada una de ellas. Se crean en el borde del radar.
 numero_de_aeronaves=10
 tiempo_entre_apariciones=150
@@ -120,19 +139,15 @@ while ejecutando:
 
 
 
-    pantalla.blit(fundido, (0, 0))
+    estela.blit(fundido, (0, 0))
 
 
     for aeronave in activas:
-        aeronave.mover(factor_tiempo/ 60)
+        aeronave.mover(factor_tiempo / 60)
         pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
-        pygame.draw.circle(pantalla, (255, 255, 255), (pixel_x, pixel_y), 5)
+        pygame.draw.circle(estela, (215, 240, 225), (pixel_x, pixel_y), 5)
 
-        if aeronave==aeronave_seleccionada:
-            pygame.draw.circle(pantalla, (255, 255, 0), (pixel_x, pixel_y), 10, 2)
-
-        texto = fuente.render(f"{aeronave.indicativo} FL{aeronave.altitud / 100:.0f}", True, (255, 255, 255))
-        pantalla.blit(texto, (pixel_x + 10, pixel_y))
+    #eliminar aeronaves que se salgan del radar
     for aeronave in activas:
             distancia_centro = math.sqrt(aeronave.x ** 2 + aeronave.y ** 2)
             if distancia_centro > radio_espacio_aereo_mn + 1:
@@ -142,25 +157,41 @@ while ejecutando:
                     modo_entrada = None
                     texto_entrada = ""
 
-    pygame.draw.circle(pantalla, (0, 100, 0), (ancho_radar // 2, alto // 2), radio_pixeles, 1)
-
-    dimension_aeropuerto=20
-    x_aeropuerto=ancho_radar//2 - dimension_aeropuerto/2
-    y_aeropuerto= alto//2 - dimension_aeropuerto/2
-    pygame.draw.rect(pantalla,(0,0,255),(x_aeropuerto, y_aeropuerto, dimension_aeropuerto, dimension_aeropuerto))
-
     angulo_barrido = angulo_barrido + 0.5
-
     if angulo_barrido >= 360:
         angulo_barrido = angulo_barrido - 360
-
     angulo_radianes = math.radians(angulo_barrido)
     punto_final_x = ancho_radar // 2 + radio_pixeles * math.sin(angulo_radianes)
     punto_final_y = alto // 2 - radio_pixeles * math.cos(angulo_radianes)
+    pygame.draw.line(estela, (30, 90, 55), (ancho_radar // 2, alto // 2), (punto_final_x, punto_final_y), 4)
 
-    pygame.draw.line(pantalla, (0, 150, 0), (ancho_radar // 2, alto // 2), (punto_final_x, punto_final_y), 4)
+    pantalla.blit(estela, (0, 0))
+
+    centro = (ancho_radar // 2, alto // 2)
+    pygame.draw.circle(pantalla, (31, 90, 55), centro, radio_pixeles, 1)
+    for distancia_anillo in (10, 20, 30):
+        pygame.draw.circle(pantalla, (20, 56, 35), centro, distancia_anillo * escala, 1)
+    pygame.draw.line(pantalla, (16, 40, 27), (centro[0] - radio_pixeles, centro[1]), (centro[0] + radio_pixeles, centro[1]), 1)
+    pygame.draw.line(pantalla, (16, 40, 27), (centro[0], centro[1] - radio_pixeles), (centro[0], centro[1] + radio_pixeles), 1)
+
+    px_umbral = convertir_a_pixeles(umbral_x, umbral_y, ancho_radar, alto, escala)
+    px_final = convertir_a_pixeles(final_pista_x, final_pista_y, ancho_radar, alto, escala)
+    px_inicio_eje = convertir_a_pixeles(inicio_eje_x, inicio_eje_y, ancho_radar, alto, escala)
+
+    pygame.draw.line(pantalla, (79, 209, 127), px_inicio_eje, px_umbral, 1)
+    pygame.draw.line(pantalla, (215, 240, 225), px_umbral, px_final, 6)
+
+    etiqueta = fuente.render("LEVC", True, (111, 191, 138))
+    pantalla.blit(etiqueta, (centro[0] + 14, centro[1] + 10))
+
+    for aeronave in activas:
+        pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
+        if aeronave == aeronave_seleccionada:
+            pygame.draw.circle(pantalla, (255, 210, 75), (pixel_x, pixel_y), 10, 2)
+        texto = fuente.render(f"{aeronave.indicativo} FL{aeronave.altitud / 100:.0f}", True, (215, 240, 225))
+        pantalla.blit(texto, (pixel_x + 10, pixel_y))
     # Panel lateral: fondo sólido para tapar la estela del fundido
-    pygame.draw.rect(pantalla, (50, 50, 60), (ancho_radar, 0, ancho_panel, alto))
+    pygame.draw.rect(pantalla, (10, 20, 15), (ancho_radar, 0, ancho_panel, alto))
 
     # Una fila por aeronave
     for i, aeronave in enumerate(activas):
