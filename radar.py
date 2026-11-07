@@ -161,9 +161,9 @@ while ejecutando:
                     texto_entrada = ""
     for aeronave in activas:
         distancia_umbral = calcular_distancia(aeronave.x, aeronave.y, umbral_x, umbral_y)
-        if distancia_umbral < 1.5:
+        if distancia_umbral < 1.5 and aeronave.altitud <= 1000 and aeronave.velocidad <= 150:
             aeronaves.remove(aeronave)
-            aterrizados=aterrizados +1
+            aterrizados = aterrizados + 1
             if aeronave == aeronave_seleccionada:
                 aeronave_seleccionada = None
                 modo_entrada = None
