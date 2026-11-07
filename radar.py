@@ -31,6 +31,8 @@ def convertir_a_pixeles(x, y, ancho, alto, escala):
     pixel_x = ancho // 2 + (x * escala)
     pixel_y = alto // 2 - (y * escala)
     return pixel_x, pixel_y
+def calcular_distancia(x1, y1, x2, y2):
+    return math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
 rumbo_pista=296
 longitud_pista_mn=3215/1852
 longitud_eje_mn=15
@@ -59,6 +61,7 @@ modo_entrada = None
 texto_entrada = ""
 tiempo_simulado = 0
 ejecutando = True
+aterrizados=0
 
 while ejecutando:
     tiempo_simulado = tiempo_simulado + factor_tiempo / 60
@@ -156,6 +159,16 @@ while ejecutando:
                     aeronave_seleccionada = None
                     modo_entrada = None
                     texto_entrada = ""
+    for aeronave in activas:
+        distancia_umbral = calcular_distancia(aeronave.x, aeronave.y, umbral_x, umbral_y)
+        if distancia_umbral < 1.5:
+            aeronaves.remove(aeronave)
+            aterrizados=aterrizados +1
+            if aeronave == aeronave_seleccionada:
+                aeronave_seleccionada = None
+                modo_entrada = None
+                texto_entrada = ""
+            
 
     angulo_barrido = angulo_barrido + 0.5
     if angulo_barrido >= 360:
@@ -190,7 +203,10 @@ while ejecutando:
             pygame.draw.circle(pantalla, (255, 210, 75), (pixel_x, pixel_y), 10, 2)
         texto = fuente.render(f"{aeronave.indicativo} FL{aeronave.altitud / 100:.0f}", True, (215, 240, 225))
         pantalla.blit(texto, (pixel_x + 10, pixel_y))
-    # Panel lateral: fondo sólido para tapar la estela del fundido
+
+    texto_contador = fuente.render(f"Aterrizados: {aterrizados}", True, (215, 240, 225))
+    pantalla.blit(texto_contador, (ancho_radar - 130, 10))
+
     pygame.draw.rect(pantalla, (10, 20, 15), (ancho_radar, 0, ancho_panel, alto))
 
     # Una fila por aeronave
@@ -208,10 +224,13 @@ while ejecutando:
         pantalla.blit(texto_fila, (ancho_radar + 10, y_fila))
         y_separador = y_fila + 22
         pygame.draw.line(pantalla, (80, 80, 90), (ancho_radar + 5, y_separador), (ancho - 5, y_separador), 1)
-
-    if modo_entrada is not None:
-        texto_modo=fuente.render(f"{modo_entrada.upper()}: {texto_entrada}", True, (255, 255, 0))
-        pantalla.blit(texto_modo,(10,10))
+        if aeronave_seleccionada is not None:
+            d_umbral = calcular_distancia(aeronave_seleccionada.x, aeronave_seleccionada.y, umbral_x, umbral_y)
+            texto_d=fuente.render(f"Distancia a umbral: {d_umbral:.1f} mn", True, (215, 240, 225))
+            pantalla.blit(texto_d,(ancho_radar + 10, alto-30))                                                                       
+        if modo_entrada is not None:
+            texto_modo=fuente.render(f"{modo_entrada.upper()}: {texto_entrada}", True, (255, 255, 0))
+            pantalla.blit(texto_modo,(10,10))
         
     pygame.display.flip()
     reloj.tick(60)
