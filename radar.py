@@ -242,7 +242,11 @@ while ejecutando:
     # Una fila por aeronave
     for i, aeronave in enumerate(activas):
         y_fila = 20 + i * 30
-        linea = f"{aeronave.indicativo}  HDG {aeronave.rumbo:.0f}  {aeronave.velocidad:.0f}kt  FL{aeronave.altitud / 100:.0f}"
+        if round(aeronave.rumbo) != round(aeronave.rumbo_objetivo):
+            texto_rumbo = f"{aeronave.rumbo:.0f}>{aeronave.rumbo_objetivo:.0f}"
+        else:
+            texto_rumbo = f"{aeronave.rumbo:.0f}"
+        linea = f"{aeronave.indicativo}  HDG {texto_rumbo}  {aeronave.velocidad:.0f}kt  FL{aeronave.altitud / 100:.0f}"
 
         if aeronave == aeronave_seleccionada:
             pygame.draw.rect(pantalla, (70, 70, 20), (ancho_radar + 5, y_fila - 5, ancho_panel - 10, 24))
