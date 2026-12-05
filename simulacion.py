@@ -15,7 +15,7 @@ def tasa_de_giro(velocidad, tasa_estandar=GIRO_2_MIN, alabeo_maximo=25):
 
 
 class Aeronave:
-    def __init__(self, x, y, rumbo, velocidad,altitud, ratio_ascenso, ratio_descenso,indicativo, t_entrada=0,tasa_giro=GIRO_2_MIN):
+    def __init__(self, x, y, rumbo, velocidad,altitud, ratio_ascenso, ratio_descenso,indicativo, t_entrada=0,tasa_giro=GIRO_2_MIN, aceleracion=1.5, deceleracion=2.0):
         self.x = x
         self.y = y
         self.rumbo = rumbo
@@ -28,6 +28,10 @@ class Aeronave:
         self.indicativo = indicativo
         self.t_entrada = t_entrada
         self.tasa_giro = tasa_giro
+        self.velocidad_objetivo = velocidad
+        self.aceleracion = aceleracion
+        self.deceleracion = deceleracion
+
     def mover(self, dt):
         diferencia= (self.rumbo_objetivo - self.rumbo + 180) % 360 - 180
         giro_maximo = tasa_de_giro(self.velocidad, self.tasa_giro) * dt
@@ -38,6 +42,10 @@ class Aeronave:
         else:
             self.rumbo = (self.rumbo - giro_maximo) % 360
         dt_horas=dt/3600
+        if self.velocidad < self.velocidad_objetivo:
+            self.velocidad = min(self.velocidad + self.aceleracion * dt, self.velocidad_objetivo)
+        elif self.velocidad > self.velocidad_objetivo:
+            self.velocidad = max(self.velocidad - self.deceleracion * dt, self.velocidad_objetivo)
         rumbo_radianes = math.radians(self.rumbo)
         delta_x = self.velocidad * dt_horas * math.sin(rumbo_radianes)
         delta_y = self.velocidad * dt_horas * math.cos(rumbo_radianes)
@@ -57,7 +65,7 @@ class Aeronave:
         self.rumbo_objetivo = nuevo_rumbo
 
     def cambiar_velocidad(self, nueva_velocidad):
-        self.velocidad = nueva_velocidad
+        self.velocidad_objetivo = nueva_velocidad
 
     def cambiar_altitud(self, nueva_altitud):
         self.altitud_objetivo = nueva_altitud
@@ -72,23 +80,4 @@ def crear_aeronave_aleatoria(radio,t_entrada):
     altitud=random.randrange(8000,36001,1000)
     indicativo=random.choice(["IBE","RYR","VLG","AEA","TVF"]) + str(random.randint(1000,9999))
     tasa_giro=random.choice([GIRO_2_MIN, GIRO_4_MIN])
-    return Aeronave(x,y,rumbo,velocidad,altitud,1500,1800,indicativo,t_entrada,tasa_giro)
-
-    avion1 = Aeronave(0, 0, 90, 250, 32000, 1500, 1800, "IBE1234")
-    avion2 = Aeronave(10, 5, 180, 300,35000, 1500, 1800, "VLG5678")
-    avion3 = Aeronave(-5, 8, 45, 220,30000, 1500, 1800,"RYR9012")
-    avion1.cambiar_altitud(31000)
-    aeronaves = [avion1, avion2, avion3]
-
-    tiempo_total = 60
-    tiempo_actual = 0
-
-    while tiempo_actual < tiempo_total:
-        for aeronave in aeronaves:
-            aeronave.mover(1)
-
-        if tiempo_actual % 10 == 0:
-            for aeronave in aeronaves:
-                print(tiempo_actual, aeronave.indicativo, round(aeronave.x, 2), round(aeronave.y, 2),aeronave.altitud)
-
-        tiempo_actual = tiempo_actual + 1
+    return Aeronave(x,y,rumbo,velocidad,altitud,1500,1800,indicativo,t_entrada,tasa_giro,1.5,2.0)
