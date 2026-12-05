@@ -54,7 +54,8 @@ tiempo_entre_apariciones=150
 aeronaves=[]
 for i in range(numero_de_aeronaves):
     aeronaves.append(crear_aeronave_aleatoria(radio_espacio_aereo_mn, i*tiempo_entre_apariciones))
-
+aeronaves.append(Aeronave(10, 10, 0, 0, 5000, 1500, 1800, "AAA1", 0))
+aeronaves.append(Aeronave(11, 10, 0, 0, 5200, 1500, 1800, "BBB2", 0))
 angulo_barrido = 0
 aeronave_seleccionada= None
 modo_entrada = None
@@ -62,6 +63,8 @@ texto_entrada = ""
 tiempo_simulado = 0
 ejecutando = True
 aterrizados=0
+penalizaciones=0
+conflictos_previos=set()
 
 while ejecutando:
     tiempo_simulado = tiempo_simulado + factor_tiempo / 60
@@ -155,20 +158,39 @@ while ejecutando:
             distancia_centro = math.sqrt(aeronave.x ** 2 + aeronave.y ** 2)
             if distancia_centro > radio_espacio_aereo_mn + 1:
                 aeronaves.remove(aeronave)
+                penalizaciones= penalizaciones + 1
                 if aeronave == aeronave_seleccionada:
                     aeronave_seleccionada = None
                     modo_entrada = None
                     texto_entrada = ""
     for aeronave in activas:
         distancia_umbral = calcular_distancia(aeronave.x, aeronave.y, umbral_x, umbral_y)
-        if distancia_umbral < 1.5 and aeronave.altitud <= 1000 and aeronave.velocidad <= 150:
+        diferencia_rumbo = abs(aeronave.rumbo - rumbo_pista) % 360
+        if diferencia_rumbo > 180:
+            diferencia_rumbo = 360 - diferencia_rumbo
+        if distancia_umbral < 1.5 and aeronave.altitud <= 1000 and aeronave.velocidad <= 150 and diferencia_rumbo <= 15:
             aeronaves.remove(aeronave)
             aterrizados = aterrizados + 1
             if aeronave == aeronave_seleccionada:
                 aeronave_seleccionada = None
                 modo_entrada = None
                 texto_entrada = ""
-            
+    en_conflicto = []
+    conflictos_ahora = set()
+    for i in range(len(activas)):
+        for j in range(i + 1, len(activas)):
+            a = activas[i]
+            b = activas[j]
+            d = calcular_distancia(a.x, a.y, b.x, b.y)
+            dif_altitud = abs(a.altitud - b.altitud)
+            if d < 3 and dif_altitud < 1000:
+                en_conflicto.append(a)
+                en_conflicto.append(b)
+                conflictos_ahora.add((a.indicativo, b.indicativo))
+
+    nuevos = conflictos_ahora - conflictos_previos
+    penalizaciones = penalizaciones + len(nuevos)
+    conflictos_previos = conflictos_ahora    
 
     angulo_barrido = angulo_barrido + 0.5
     if angulo_barrido >= 360:
@@ -199,13 +221,20 @@ while ejecutando:
 
     for aeronave in activas:
         pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
+        if aeronave in en_conflicto:
+            color_aeronave = (255, 107, 90)
+            pygame.draw.circle(pantalla, (255, 107, 90), (pixel_x, pixel_y), 14, 2)
+        else:
+            color_aeronave = (215, 240, 225)
         if aeronave == aeronave_seleccionada:
             pygame.draw.circle(pantalla, (255, 210, 75), (pixel_x, pixel_y), 10, 2)
-        texto = fuente.render(f"{aeronave.indicativo} FL{aeronave.altitud / 100:.0f}", True, (215, 240, 225))
+        texto = fuente.render(f"{aeronave.indicativo} FL{aeronave.altitud / 100:.0f}", True, color_aeronave)
         pantalla.blit(texto, (pixel_x + 10, pixel_y))
 
     texto_contador = fuente.render(f"Aterrizados: {aterrizados}", True, (215, 240, 225))
     pantalla.blit(texto_contador, (ancho_radar - 130, 10))
+    texto_penal = fuente.render(f"Penalizaciones: {penalizaciones}", True, (255, 138, 122))
+    pantalla.blit(texto_penal, (ancho_radar - 130, 28))
 
     pygame.draw.rect(pantalla, (10, 20, 15), (ancho_radar, 0, ancho_panel, alto))
 
@@ -217,6 +246,8 @@ while ejecutando:
         if aeronave == aeronave_seleccionada:
             pygame.draw.rect(pantalla, (70, 70, 20), (ancho_radar + 5, y_fila - 5, ancho_panel - 10, 24))
             color_texto = (255, 255, 0)
+        elif aeronave in en_conflicto:
+            color_texto = (255, 138, 122)
         else:
             color_texto = (255, 255, 255)
 
@@ -224,13 +255,13 @@ while ejecutando:
         pantalla.blit(texto_fila, (ancho_radar + 10, y_fila))
         y_separador = y_fila + 22
         pygame.draw.line(pantalla, (80, 80, 90), (ancho_radar + 5, y_separador), (ancho - 5, y_separador), 1)
-        if aeronave_seleccionada is not None:
-            d_umbral = calcular_distancia(aeronave_seleccionada.x, aeronave_seleccionada.y, umbral_x, umbral_y)
-            texto_d=fuente.render(f"Distancia a umbral: {d_umbral:.1f} mn", True, (215, 240, 225))
-            pantalla.blit(texto_d,(ancho_radar + 10, alto-30))                                                                       
-        if modo_entrada is not None:
-            texto_modo=fuente.render(f"{modo_entrada.upper()}: {texto_entrada}", True, (255, 255, 0))
-            pantalla.blit(texto_modo,(10,10))
+    if aeronave_seleccionada is not None:
+        d_umbral = calcular_distancia(aeronave_seleccionada.x, aeronave_seleccionada.y, umbral_x, umbral_y)
+        texto_d=fuente.render(f"Distancia a umbral: {d_umbral:.1f} mn", True, (215, 240, 225))
+        pantalla.blit(texto_d,(ancho_radar + 10, alto-30))                                                                       
+    if modo_entrada is not None:
+        texto_modo=fuente.render(f"{modo_entrada.upper()}: {texto_entrada}", True, (255, 255, 0))
+        pantalla.blit(texto_modo,(10,10))
         
     pygame.display.flip()
     reloj.tick(60)
