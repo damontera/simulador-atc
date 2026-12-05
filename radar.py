@@ -54,8 +54,7 @@ tiempo_entre_apariciones=150
 aeronaves=[]
 for i in range(numero_de_aeronaves):
     aeronaves.append(crear_aeronave_aleatoria(radio_espacio_aereo_mn, i*tiempo_entre_apariciones))
-aeronaves.append(Aeronave(10, 10, 0, 0, 5000, 1500, 1800, "AAA1", 0))
-aeronaves.append(Aeronave(11, 10, 0, 0, 5200, 1500, 1800, "BBB2", 0))
+#lugar de creación de aeronaves
 angulo_barrido = 0
 aeronave_seleccionada= None
 modo_entrada = None
@@ -228,8 +227,10 @@ while ejecutando:
             color_aeronave = (215, 240, 225)
         if aeronave == aeronave_seleccionada:
             pygame.draw.circle(pantalla, (255, 210, 75), (pixel_x, pixel_y), 10, 2)
-        texto = fuente.render(f"{aeronave.indicativo} FL{aeronave.altitud / 100:.0f}", True, color_aeronave)
-        pantalla.blit(texto, (pixel_x + 10, pixel_y))
+        linea1 = fuente.render(aeronave.indicativo, True, color_aeronave)
+        linea2 = fuente.render(f"FL{aeronave.altitud / 100:.0f}  {aeronave.velocidad:.0f}", True, color_aeronave)
+        pantalla.blit(linea1, (pixel_x + 10, pixel_y - 6))
+        pantalla.blit(linea2, (pixel_x + 10, pixel_y + 8))
 
     texto_contador = fuente.render(f"Aterrizados: {aterrizados}", True, (215, 240, 225))
     pantalla.blit(texto_contador, (ancho_radar - 130, 10))
