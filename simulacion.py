@@ -1,5 +1,7 @@
 import math
 import random
+from catalogo_tipos import CATALOGO_TIPOS
+
 GIRO_2_MIN = 3
 GIRO_4_MIN = 1.5
 
@@ -70,14 +72,29 @@ class Aeronave:
     def cambiar_altitud(self, nueva_altitud):
         self.altitud_objetivo = nueva_altitud
 
-def crear_aeronave_aleatoria(radio,t_entrada):
-    angulo=random.randrange(0,360,5)
-    x=radio*math.sin(math.radians(angulo))
-    y=radio*math.cos(math.radians(angulo))
+def crear_aeronave_aleatoria(radio, t_entrada):
+    angulo = random.randrange(0, 360, 5)
+    x = radio * math.sin(math.radians(angulo))
+    y = radio * math.cos(math.radians(angulo))
+    rumbo = (angulo + 180 + random.randrange(-25, 26, 5)) % 360
 
-    rumbo= (angulo +180 +random.randrange(-25,26,5))%360
-    velocidad=random.randrange(200,400,5)
-    altitud=random.randrange(8000,36001,1000)
-    indicativo=random.choice(["IBE","RYR","VLG","AEA","TVF"]) + str(random.randint(1000,9999))
-    tasa_giro=random.choice([GIRO_2_MIN, GIRO_4_MIN])
-    return Aeronave(x,y,rumbo,velocidad,altitud,1500,1800,indicativo,t_entrada,tasa_giro,1.5,2.0)
+    # Elegimos un tipo del catálogo (solo los que tienen velocidad FAA)
+    tipos = [t for t, d in CATALOGO_TIPOS.items() if d["vel_aproximacion_kt_faa"]]
+    tipo = random.choice(tipos)
+    ficha = CATALOGO_TIPOS[tipo]
+
+    # Velocidad y altitud de entrada según la categoría (reglas de juego)
+    v_aprox = ficha["vel_aproximacion_kt_faa"]
+    velocidad = random.randrange(int(v_aprox * 1.4), int(v_aprox * 2.2), 5)
+    if ficha["categoria"] == "ligero":
+        altitud = random.randrange(2000, 6001, 500)
+        indicativo = "EC" + "".join(random.choices("ABCDEFGHJKLMNPQRSTUVXYZ", k=3))
+    else:
+        if ficha["categoria"] == "turbohelice":
+            altitud = random.randrange(6000, 16001, 1000)
+        else:
+            altitud = random.randrange(8000, 36001, 1000)
+        indicativo = random.choice(["IBE", "RYR", "VLG", "AEA", "TVF"]) + str(random.randint(1000, 9999))
+
+    return Aeronave(x, y, rumbo, velocidad, altitud, 1500, 1800, indicativo, t_entrada,
+                    ficha["tasa_giro"], ficha["aceleracion"], ficha["deceleracion"])

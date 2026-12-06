@@ -1,0 +1,53 @@
+﻿icao;fabricante;modelo;wtc_icao;recat_eu;motores_faa;clase_peso_faa;ascenso_fpm_faa;descenso_fpm_faa;tasa_giro;aceleracion;deceleracion;origen_juego;aac_faa;vel_aproximacion_kt_faa;mtow_kg_faa;envergadura_m_faa;fuente_lista;notas
+A319;AIRBUS;A-319;M;CAT-D;2J;L;3500;3500;3.0;1.5;2.0;Valor de juego propio por categoria, NO oficial;C;126;76500;35.8;Volotea y easyJet (webs oficiales);
+A320;AIRBUS;A-320;M;CAT-D;2J;L;3500;3500;3.0;1.5;2.0;Valor de juego propio por categoria, NO oficial;C;136;78000;35.8;Ryanair/Lauda, Volotea y easyJet (webs oficiales);
+A20N;AIRBUS;A320NEO;M;CAT-D;;;;;3.0;1.5;2.0;Valor de juego propio por categoria, NO oficial;C;137;79000;35.8;easyJet e Iberia (webs oficiales);Sin fila en la tabla FAA consultada
+A321;AIRBUS;A-321;M;CAT-D;2J;L;3500;3500;3.0;1.5;2.0;Valor de juego propio por categoria, NO oficial;D;142;91000;35.8;Pendiente: fuente oficial de Vueling;"Tipo incluido por la familia A320; falta confirmar operador oficial"
+A21N;AIRBUS;A321NEO;M;CAT-D;;;;;3.0;1.5;2.0;Valor de juego propio por categoria, NO oficial;C;136;95000;35.8;easyJet (web oficial);"El A321XLR de Iberia no tiene fila propia en la hoja de EASA; designador por confirmar"
+A332;AIRBUS;A-330-200;H;CAT-B;2J;H;3500;3500;1.5;1.2;1.8;Valor de juego propio por categoria, NO oficial;C;136;242000;60.3;Iberia (web oficial: A330);Variante A330 de Iberia por confirmar
+A333;AIRBUS;A-330-300;H;CAT-B;2J;H;;;1.5;1.2;1.8;Valor de juego propio por categoria, NO oficial;C;137;242000;60.3;Iberia (web oficial: A330);"Variante por confirmar; FAA no lista ratios"
+A359;AIRBUS;A-350-900 XWB;H;CAT-B;;;;;1.5;1.2;1.8;Valor de juego propio por categoria, NO oficial;C;140;280000;64.7;Iberia (web oficial: A350);"Variante por confirmar; sin fila en la tabla FAA"
+B738;BOEING;737-800B;M;CAT-D;2J;L;4000;4000;3.0;1.5;2.0;Valor de juego propio por categoria, NO oficial;D;144;79016;35.8;Ryanair y Air Europa (webs oficiales);
+B38M;BOEING;737 MAX -8;M;CAT-D;;;;;3.0;1.5;2.0;Valor de juego propio por categoria, NO oficial;D;145;82191;35.9;Ryanair (web oficial: 737-8200);"El 737-8200 es una variante del MAX 8; designador asumido, por confirmar"
+B788;BOEING;787-8 Dreamliner;H;CAT-B;2J;H;;;1.5;1.2;1.8;Valor de juego propio por categoria, NO oficial;D;144;227930;60.1;Air Europa (web oficial: 787);"Variante por confirmar; FAA no lista ratios"
+B789;BOEING;787-9 Dreamliner;H;CAT-B;2J;H;;;1.5;1.2;1.8;Valor de juego propio por categoria, NO oficial;D;144;254012;60.1;Air Europa (web oficial: 787);"Variante por confirmar; FAA no lista ratios"
+AT76;ATR;ATR-72-600;M;CAT-E;;;;;3.0;1.2;1.5;Valor de juego propio por categoria, NO oficial;B;113;22800;27.0;Binter (web oficial: ATR 72-600);"La FAA solo lista AT72 generico (2T/L, 2000/2000 fpm); no se aplica a AT76 sin confirmarlo"
+E295;EMBRAER;E195-E2;M;CAT-D;;;;;3.0;1.8;2.0;Valor de juego propio por categoria, NO oficial;C;136;61500;35.1;Binter (web oficial: E195-E2);Sin fila en la tabla FAA
+E50P;EMBRAER;EMB 500 Phenom 100;L;CAT-F;2J;S;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;B;100;4800;12.3;Selección propia (sin dato oficial de frecuencia en España);
+E55P;EMBRAER;EMB-505 Phenom 300;M;CAT-F;2J;S+;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;B;116;8150;15.9;Selección propia (sin dato oficial de frecuencia en España);
+CL35;BOMBARDIER;Challenger 350;M;CAT-E;;;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;C;124;18416;21.0;Selección propia (sin dato oficial de frecuencia en España);
+GL6T;BOMBARDIER;BD-700 Global 6000;M;CAT-E;;;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;;;;;Selección propia (sin dato oficial de frecuencia en España);
+GL7T;BOMBARDIER;BD-700 Global 7000/7500/8000;M;CAT-E;;;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;B;125;48194;31.8;Selección propia (sin dato oficial de frecuencia en España);
+G280;IAI;Gulfstream G280;M;CAT-E;;;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;C;125;17962;19.2;Selección propia (sin dato oficial de frecuencia en España);
+GLF4;GULFSTREAM AEROSPACE;Gulfstream G400/G450;M;CAT-E;2J;L;5000;4000;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;D;144;33203;23.7;Selección propia (sin dato oficial de frecuencia en España);Ratios de la fila FAA G-1159C (Gulfstream 300/4/4SP/400)
+GLF5;GULFSTREAM AEROSPACE;Gulfstream G500/G550;M;CAT-E;2J;L;5000;4000;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;C;136;41050;28.5;Selección propia (sin dato oficial de frecuencia en España);Ratios de la fila FAA G-1159D (Gulfstream 5/500/550)
+GLF6;GULFSTREAM AEROSPACE;Gulfstream G650;M;CAT-E;;;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;C;137;45178;30.4;Selección propia (sin dato oficial de frecuencia en España);
+C25A;CESSNA;525A Citation CJ2;L;CAT-F;2J;S;3870;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;B;114;5670;15.2;Selección propia (sin dato oficial de frecuencia en España);
+C25B;CESSNA;525B Citation CJ3;L;CAT-F;2J;S+;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;B;108;6291;16.2;Selección propia (sin dato oficial de frecuencia en España);
+C25C;CESSNA;525C Citation CJ4;M;CAT-F;;;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;B;111;7761;15.5;Selección propia (sin dato oficial de frecuencia en España);
+C680;CESSNA;680 Citation Sovereign;M;CAT-F;2J;S+;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;B;108;13744;19.2;Selección propia (sin dato oficial de frecuencia en España);
+C68A;CESSNA;680A Citation Latitude;M;CAT-F;;;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;B;100;13971;22.0;Selección propia (sin dato oficial de frecuencia en España);
+C700;CESSNA;700 Citation Longitude;M;CAT-E;;;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;C;121;17917;21.0;Selección propia (sin dato oficial de frecuencia en España);
+F900;DASSAULT;Falcon 900;M;CAT-E;3J;L;2000;1700;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;C;130;22226;19.3;Selección propia (sin dato oficial de frecuencia en España);
+F2TH;DASSAULT;Falcon 2000;M;CAT-E;2J;S+;2500;1500;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;C;130;19232;19.3;Selección propia (sin dato oficial de frecuencia en España);
+FA7X;DASSAULT;Falcon 7X;M;CAT-E;3J;L;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;B;104;31751;26.2;Selección propia (sin dato oficial de frecuencia en España);
+FA8X;DASSAULT;Falcon 8X;M;CAT-E;;;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;B;106;33112;26.3;Selección propia (sin dato oficial de frecuencia en España);
+LJ45;LEARJET;Learjet 45;M;CAT-F;2J;S+;;;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;C;123;9752;14.6;Selección propia (sin dato oficial de frecuencia en España);
+LJ60;LEARJET;Learjet 60;M;CAT-F;2J;S+;5000;4000;3.0;2.0;2.0;Valor de juego propio por categoria, NO oficial;C;125;10319;13.4;Selección propia (sin dato oficial de frecuencia en España);
+PC12;PILATUS;Eagle (PC-12);L;CAT-F;1T;S;1900;;3.0;1.2;1.5;Valor de juego propio por categoria, NO oficial;A;85;4740;16.2;Selección propia (sin dato oficial de frecuencia en España);
+B350;RAYTHEON;300 (B300) Super King Air 350;M;CAT-F;2T;S+;3000;3000;3.0;1.2;1.5;Valor de juego propio por categoria, NO oficial;B;107;6804;17.6;Selección propia (sin dato oficial de frecuencia en España);
+CRJ2;BOMBARDIER;CRJ-200;M;;;;;;3.0;1.8;2.0;Valor de juego propio por categoria, NO oficial;D;141;21523;20.9;Air Nostrum (web oficial: CRJ 200);Designador y WTC por verificar en Doc 8643 (de pago)
+CRJX;BOMBARDIER;CRJ-1000;M;;;;;;3.0;1.8;2.0;Valor de juego propio por categoria, NO oficial;;;;;Air Nostrum (web oficial: CRJ 1000);Designador por verificar en Doc 8643 (de pago)
+C172;CESSNA;172 Skyhawk;L;;;;;;3.0;1.0;1.0;Valor de juego propio por categoria, NO oficial;A;62;1157;11.0;Flota publicada en la web de escuelas de vuelo en España;"Cessna 172 en BAA Training, Quality Fly y World Aviation; designador por verificar"
+C182;CESSNA;182;L;;;;;;3.0;1.0;1.0;Valor de juego propio por categoria, NO oficial;A;65;1406;11.0;Flota publicada en la web de escuelas de vuelo en España;"Aeroclub Barcelona-Sabadell; designador por verificar"
+C152;CESSNA;152;L;;;;;;3.0;1.0;1.0;Valor de juego propio por categoria, NO oficial;A;56;760;10.1;Flota publicada en la web de escuelas de vuelo en España;"Aeroclub Barcelona-Sabadell; designador por verificar"
+P28A;PIPER;PA-28 Cherokee/Warrior/Archer;L;;;;;;3.0;1.0;1.0;Valor de juego propio por categoria, NO oficial;A;70;1107;10.7;Flota publicada en la web de escuelas de vuelo en España;"FTEJerez, Aeromax, World Aviation; designador P28A confirmado por la tabla FAA (Piper Cherokee)"
+PA34;PIPER;PA-34 Seneca;L;;;;;;3.0;1.0;1.0;Valor de juego propio por categoria, NO oficial;A;81;2155;11.9;Flota publicada en la web de escuelas de vuelo en España;"World Aviation; designador por verificar"
+DV20;DIAMOND;DA20 C1;L;;;;;;3.0;1.0;1.0;Valor de juego propio por categoria, NO oficial;A;59;730;10.9;Flota publicada en la web de escuelas de vuelo en España;"One Air (Malaga); la tabla FAA lista DV20 como Diamond 20 Katana; que DA20-C1 use DV20 por verificar"
+DA40;DIAMOND;DA40;L;;;;;;3.0;1.0;1.0;Valor de juego propio por categoria, NO oficial;A;77;1310;11.9;Flota publicada en la web de escuelas de vuelo en España;"One Air, World Aviation; designador por verificar"
+DA42;DIAMOND;DA42 Twin Star;L;;;;;;3.0;1.0;1.0;Valor de juego propio por categoria, NO oficial;A;88;1785;13.6;Flota publicada en la web de escuelas de vuelo en España;"FTEJerez, One Air, World Aviation; designador por verificar"
+DA62;DIAMOND;DA62;L;;;;;;3.0;1.0;1.0;Valor de juego propio por categoria, NO oficial;;;;;Flota publicada en la web de escuelas de vuelo en España;"One Air; designador por verificar"
+SR20;CIRRUS;SR20;L;;;;;;3.0;1.0;1.0;Valor de juego propio por categoria, NO oficial;A;74;964;11.7;Flota publicada en la web de escuelas de vuelo en España;"One Air, Aeromax; designador por verificar"
+P208;TECNAM;P2008;L;;;;;;3.0;1.0;1.0;Valor de juego propio por categoria, NO oficial;;;;;Flota publicada en la web de escuelas de vuelo en España;"Quality Fly, One Air, World Aviation; designador por verificar"
+P06T;TECNAM;P2006T;L;;;;;;3.0;1.0;1.0;Valor de juego propio por categoria, NO oficial;;;;;Flota publicada en la web de escuelas de vuelo en España;"Quality Fly, BAA Training, Aeroclub Barcelona-Sabadell, EAS Barcelona; designador por verificar"
+P92;TECNAM;P92;L;;;;;;3.0;1.0;1.0;Valor de juego propio por categoria, NO oficial;;;;;Flota publicada en la web de escuelas de vuelo en España;"Aeroclub Barcelona-Sabadell; designador por verificar"
