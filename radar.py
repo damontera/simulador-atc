@@ -20,6 +20,7 @@ factor_tiempo = 4
 pantalla = pygame.display.set_mode((ancho, alto))
 pygame.display.set_caption("Radar ATC")
 fuente = pygame.font.SysFont("consolas", 16)
+fuente_atr = pygame.font.SysFont("consolas", 9)
 reloj = pygame.time.Clock()
 color_fondo = (7, 13, 10)
 estela = pygame.Surface((ancho_radar, alto), pygame.SRCALPHA)
@@ -548,6 +549,9 @@ while ejecutando:
     pantalla.blit(texto_v, (10, alto - 30))
     texto_t = fuente.render(f"Tiempo x{factor_tiempo}", True, (215, 240, 225))
     pantalla.blit(texto_t, (10, alto - 70))
+    if mapa_visible:
+        atribucion = fuente_atr.render("Mapa: IGN CC BY 4.0 | OpenStreetMap contributors", True, (120, 140, 125))
+        pantalla.blit(atribucion, (ancho_radar - atribucion.get_width() - 30, alto - 16))
     dibujar_brujula(pantalla, rosa, aguja, 70, 95, None if viento.vrb else viento.direccion)
     pygame.draw.rect(pantalla, (10, 20, 15), boton_panel)
     pygame.draw.rect(pantalla, (60, 120, 85), boton_panel, 1)  
