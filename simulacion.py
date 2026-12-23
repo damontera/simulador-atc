@@ -1,6 +1,8 @@
 import math
 import random
 from catalogo_tipos import CATALOGO_TIPOS
+from atmosfera import ias_a_tas
+from viento import triangulo_velocidades
 
 GIRO_2_MIN = 3
 GIRO_4_MIN = 1.5
@@ -17,7 +19,7 @@ def tasa_de_giro(velocidad, tasa_estandar=GIRO_2_MIN, alabeo_maximo=25):
 
 
 class Aeronave:
-    def __init__(self, x, y, rumbo, velocidad,altitud, ratio_ascenso, ratio_descenso,indicativo, t_entrada=0,tasa_giro=GIRO_2_MIN, aceleracion=1.5, deceleracion=2.0):
+    def __init__(self, x, y, rumbo, velocidad,altitud, ratio_ascenso, ratio_descenso,indicativo, t_entrada=0,tasa_giro=GIRO_2_MIN, aceleracion=1.5, deceleracion=2.0, tipo=""):
         self.x = x
         self.y = y
         self.rumbo = rumbo
@@ -33,10 +35,15 @@ class Aeronave:
         self.velocidad_objetivo = velocidad
         self.aceleracion = aceleracion
         self.deceleracion = deceleracion
+        self.tipo= tipo
+        self.tas= velocidad
+        self.gs=velocidad
+        self.derrota=rumbo
+    
 
-    def mover(self, dt):
+    def mover(self, dt,viento=(0,0)):
         diferencia= (self.rumbo_objetivo - self.rumbo + 180) % 360 - 180
-        giro_maximo = tasa_de_giro(self.velocidad, self.tasa_giro) * dt
+        giro_maximo = tasa_de_giro(self.tas, self.tasa_giro) * dt
         if abs(diferencia) <= giro_maximo:
             self.rumbo = self.rumbo_objetivo
         elif diferencia > 0:
@@ -48,11 +55,11 @@ class Aeronave:
             self.velocidad = min(self.velocidad + self.aceleracion * dt, self.velocidad_objetivo)
         elif self.velocidad > self.velocidad_objetivo:
             self.velocidad = max(self.velocidad - self.deceleracion * dt, self.velocidad_objetivo)
-        rumbo_radianes = math.radians(self.rumbo)
-        delta_x = self.velocidad * dt_horas * math.sin(rumbo_radianes)
-        delta_y = self.velocidad * dt_horas * math.cos(rumbo_radianes)
-        self.x = self.x + delta_x
-        self.y = self.y + delta_y
+        self.tas = ias_a_tas(self.velocidad, self.altitud)
+        self.gs, self.derrota = triangulo_velocidades(self.tas, self.rumbo, viento[0], viento[1])
+        derrota_radianes = math.radians(self.derrota)
+        self.x = self.x + self.gs * dt_horas * math.sin(derrota_radianes)
+        self.y = self.y + self.gs * dt_horas * math.cos(derrota_radianes)
 
         if self.altitud < self.altitud_objetivo:
             cambio_maximo = (self.ratio_ascenso / 60) * dt
@@ -97,4 +104,4 @@ def crear_aeronave_aleatoria(radio, t_entrada):
         indicativo = random.choice(["IBE", "RYR", "VLG", "AEA", "TVF"]) + str(random.randint(1000, 9999))
 
     return Aeronave(x, y, rumbo, velocidad, altitud, 1500, 1800, indicativo, t_entrada,
-                    ficha["tasa_giro"], ficha["aceleracion"], ficha["deceleracion"])
+                    ficha["tasa_giro"], ficha["aceleracion"], ficha["deceleracion"], tipo)
