@@ -201,7 +201,7 @@ boton_panel = pygame.Rect(ancho_radar - 22, alto // 2 - 30, 22, 60)
 directos={}
 app={}
 boton_todos = pygame.Rect(ancho_radar + 10, alto - 46, ancho_panel - 20, 34)
-llegadas = Secuencia(app, directos, fijos_local["XETAN"], (umbral_x, umbral_y), (dir_x, dir_y))
+llegadas = Secuencia(app, directos, "ARSAS",fijos_local["ARSAS"], (umbral_x, umbral_y), (dir_x, dir_y),rumbo_con_deriva)
 
 while ejecutando:
     tiempo_simulado = tiempo_simulado + factor_tiempo / 60
@@ -361,11 +361,12 @@ while ejecutando:
                 if aeronave.velocidad_objetivo > 180:
                     aeronave.cambiar_velocidad(180)
                 dif = (rumbo_pista - aeronave.rumbo + 180) % 360 - 180
-                if 0 < d_final < 25 and abs(lateral) < 2.0 and abs(dif) <= 45:
+                if 0 < d_final < 25 and abs(lateral) < 2.0 and abs(dif) <= 100:
                     app[aeronave] = "localizador"
                 elif d_final < 6:
-                    del app[aeronave]
+                    directos[aeronave] = "ARSAS"
                 else:
+                    directos.pop(aeronave, None)
                     d_objetivo = max(12, d_final - abs(lateral) / math.tan(math.radians(30)))
                     objetivo_x = umbral_x - dir_x * d_objetivo
                     objetivo_y = umbral_y - dir_y * d_objetivo
@@ -387,8 +388,7 @@ while ejecutando:
                     velocidad_app = 140
                 if aeronave.velocidad_objetivo > velocidad_app:
                     aeronave.cambiar_velocidad(velocidad_app)
-            if aeronave in app and d_final < -1:
-                del app[aeronave]
+            if aeronave in app and d_final < -1 and app[aeronave] != "armado":                del app[aeronave]
         aeronave.mover(factor_tiempo / 60, viento.vector())
         pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
         pygame.draw.circle(estela, (215, 240, 225), (pixel_x, pixel_y), 5)
@@ -466,8 +466,17 @@ while ejecutando:
         px, py = convertir_a_pixeles(fx, fy, ancho_radar, alto, escala)
         pygame.draw.polygon(pantalla, (111, 191, 138), [(px, py - 5), (px - 4, py + 3), (px + 4, py + 3)], 1)
         pantalla.blit(fuente.render(nombre, True, (111, 191, 138)), (px + 7, py - 6))
-    etiqueta = fuente.render("LEJR", True, (111, 191, 138))
-    pantalla.blit(etiqueta, (centro[0] + 14, centro[1] + 10))
+    if llegadas.activa:
+        puntos_h = [convertir_a_pixeles(x_h, y_h, ancho_radar, alto, escala) for x_h, y_h in llegadas.hipodromo()]
+        for i in range(len(puntos_h)):
+            linea_discontinua(pantalla, (90, 200, 255), puntos_h[i - 1], puntos_h[i], 6, 4)
+        for x_f, y_f, rumbo_f in llegadas.flechas():
+            fx_p, fy_p = convertir_a_pixeles(x_f, y_f, ancho_radar, alto, escala)
+            ux_f = math.sin(math.radians(rumbo_f))
+            uy_f = -math.cos(math.radians(rumbo_f))
+            pygame.draw.polygon(pantalla, (90, 200, 255), [(fx_p + ux_f * 7, fy_p + uy_f * 7), (fx_p - ux_f * 5 - uy_f * 5, fy_p - uy_f * 5 + ux_f * 5), (fx_p - ux_f * 5 + uy_f * 5, fy_p - uy_f * 5 - ux_f * 5)])
+        texto_h = fuente.render(llegadas.etiqueta(), True, (90, 200, 255))
+        pantalla.blit(texto_h, (min(puntos_h[0][0] + 10, ancho_radar - texto_h.get_width() - 5), puntos_h[0][1] + 8))
 
     for aeronave in activas:
         pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
