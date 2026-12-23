@@ -3,7 +3,7 @@ import pygame
 from catalogo_tipos import CATALOGO_TIPOS
 from aeropuertos import LEJR
 from simulacion import Aeronave, crear_aeronave_aleatoria
-from viento import leer_metar
+from viento import Viento, viento_aleatorio
 
 
 pygame.init()
@@ -144,15 +144,14 @@ ejecutando = True
 aterrizados=0
 penalizaciones=0
 conflictos_previos=set()
-texto_viento = "20015KT"
-datos_viento = leer_metar(texto_viento)
-viento = (datos_viento["direccion"], datos_viento["velocidad"])
+viento = Viento("20015KT")
 rosa = crear_rosa(45)
 aguja = crear_aguja(45)
 panel_abierto = True
 ancho_actual = ancho_radar + ancho_panel
 velocidad_panel = 40
 boton_panel = pygame.Rect(ancho_radar - 22, alto // 2 - 30, 22, 60)
+
 
 while ejecutando:
     tiempo_simulado = tiempo_simulado + factor_tiempo / 60
@@ -200,6 +199,15 @@ while ejecutando:
         if evento.type == pygame.KEYDOWN:
             if evento.key == pygame.K_TAB:
                 panel_abierto = not panel_abierto
+            if modo_entrada is None:
+                if evento.key == pygame.K_w and not viento.vrb:
+                    viento.variable = not viento.variable
+                elif evento.key == pygame.K_r:
+                    viento = Viento(viento_aleatorio(), viento.variable)
+                elif evento.unicode == "+":
+                    factor_tiempo = min(factor_tiempo + 1, 20)
+                elif evento.unicode == "-":
+                    factor_tiempo = max(factor_tiempo - 1, 1)
             if aeronave_seleccionada is not None:
                 if modo_entrada is None:
                     if evento.key == pygame.K_ESCAPE:
@@ -209,7 +217,6 @@ while ejecutando:
                         texto_entrada = ""
                     elif evento.key== pygame.K_v:
                         modo_entrada="velocidad"
-                        texto_entrada=""
                     elif evento.key==pygame.K_a:
                         modo_entrada="altitud"
                         texto_entrada=""
@@ -241,10 +248,9 @@ while ejecutando:
     if pantalla.get_width() != ancho_actual:
         pantalla = pygame.display.set_mode((ancho_actual, alto))
     x_panel = ancho_radar
-
-
+    viento.actualizar(factor_tiempo / 60)
     for aeronave in activas:
-        aeronave.mover(factor_tiempo / 60, viento)
+        aeronave.mover(factor_tiempo / 60, viento.vector())
         pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
         pygame.draw.circle(estela, (215, 240, 225), (pixel_x, pixel_y), 5)
 
@@ -365,10 +371,12 @@ while ejecutando:
     if modo_entrada is not None:
         texto_modo=fuente.render(f"{modo_entrada.upper()}: {texto_entrada}", True, (255, 255, 0))
         pantalla.blit(texto_modo,(10,10))
-    texto_v = fuente.render(f"Viento {texto_viento}", True, (215, 240, 225))
+    modo_viento = "variable" if viento.variable else "fijo"
+    texto_v = fuente.render(f"Viento {viento.texto()}  {modo_viento}", True, (215, 240, 225))
     pantalla.blit(texto_v, (10, alto - 30))
-    dibujar_brujula(pantalla, rosa, aguja, 70, 95, viento[0])
-    pygame.draw.rect(pantalla, (10, 20, 15), boton_panel)
+    texto_t = fuente.render(f"Tiempo x{factor_tiempo}", True, (215, 240, 225))
+    pantalla.blit(texto_t, (10, alto - 70))
+    dibujar_brujula(pantalla, rosa, aguja, 70, 95, None if viento.vrb else viento.direccion)
     pygame.draw.rect(pantalla, (60, 120, 85), boton_panel, 1)
     flecha_panel = fuente.render(">" if panel_abierto else "<", True, (111, 191, 138))
     pantalla.blit(flecha_panel, (boton_panel.x + 7, boton_panel.centery - flecha_panel.get_height() // 2))
