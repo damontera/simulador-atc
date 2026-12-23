@@ -14,27 +14,51 @@ ancho_panel=380
 ancho = ancho_radar +ancho_panel
 alto = 600
 radio_espacio_aereo_mn = 40
-factor_tiempo = 10
+factor_tiempo = 4
 
 pantalla = pygame.display.set_mode((ancho, alto))
 pygame.display.set_caption("Radar ATC")
 fuente = pygame.font.SysFont("consolas", 16)
 reloj = pygame.time.Clock()
 color_fondo = (7, 13, 10)
-fundido = pygame.Surface((ancho_radar, alto))
-fundido.set_alpha(10)
-fundido.fill(color_fondo)
+estela = pygame.Surface((ancho_radar, alto), pygame.SRCALPHA)
 
-estela = pygame.Surface((ancho_radar, alto))
-estela.fill(color_fondo)
-
-escala =alto/(2*radio_espacio_aereo_mn)
+escala_base = alto / (2 * radio_espacio_aereo_mn)
+zoom = 1.0
+escala = escala_base
 radio_pixeles = radio_espacio_aereo_mn * escala
+
+mapa = pygame.image.load("datos/fondo.png").convert()
+pixeles_por_mn_mapa = 12
+mapa_visible = True
+fondo_listo = None
 
 def convertir_a_pixeles(x, y, ancho, alto, escala):
     pixel_x = ancho // 2 + (x * escala)
     pixel_y = alto // 2 - (y * escala)
     return pixel_x, pixel_y
+
+def preparar_fondo():
+    """Compone el mapa recortado y escalado para el zoom actual."""
+    f = escala / pixeles_por_mn_mapa
+    zona = pygame.Rect(0, 0, ancho_radar / f, alto / f)
+    zona.center = mapa.get_rect().center
+    recorte = zona.clip(mapa.get_rect())
+    tamano = (max(1, round(recorte.width * f)), max(1, round(recorte.height * f)))
+    destino = (round((recorte.x - zona.x) * f), round((recorte.y - zona.y) * f))
+    fondo = pygame.Surface((ancho_radar, alto))
+    fondo.fill(color_fondo)
+    fondo.blit(pygame.transform.smoothscale(mapa.subsurface(recorte), tamano), destino)
+    oscuro = pygame.Surface((ancho_radar, alto))
+    oscuro.set_alpha(120)
+    fondo.blit(oscuro, (0, 0))
+    mascara = pygame.Surface((ancho_radar, alto))
+    mascara.fill(color_fondo)
+    mascara.set_colorkey((255, 0, 255))
+    pygame.draw.circle(mascara, (255, 0, 255), (ancho_radar // 2, alto // 2), radio_pixeles)
+    fondo.blit(mascara, (0, 0))
+    return fondo
+
 def calcular_distancia(x1, y1, x2, y2):
     return math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
 pista = LEJR["pistas"]["20"]
@@ -118,7 +142,7 @@ def a_local(punto):
 umbral_x, umbral_y = a_local(pista["umbral"])
 final_pista_x, final_pista_y = a_local(contraria["umbral"])
 rumbo_pista = math.degrees(math.atan2(final_pista_x - umbral_x, final_pista_y - umbral_y)) % 360
-longitud_eje_mn = 15
+longitud_eje_mn = 20
 
 dir_x = math.sin(math.radians(rumbo_pista))
 dir_y = math.cos(math.radians(rumbo_pista))
@@ -127,7 +151,8 @@ inicio_eje_x = umbral_x - dir_x * longitud_eje_mn
 inicio_eje_y = umbral_y - dir_y * longitud_eje_mn
 
 fijos_local = {n: a_local(LEJR["fijos"][n]) for n in ("XETAN", "JRZ", "ARSAS")}
-
+fijos_local["IF"] = a_local(LEJR["ils_z_20"]["IF"])
+fijos_local["FAP"] = a_local(LEJR["ils_z_20"]["FAP"])
 #Motor creador de aeronaves dados el numeroi de las mismas y el tiempo de separación entre cada una de ellas. Se crean en el borde del radar.
 numero_de_aeronaves=10
 tiempo_entre_apariciones=150
@@ -162,6 +187,13 @@ while ejecutando:
     for evento in pygame.event.get():
         if evento.type == pygame.QUIT:
             ejecutando = False
+
+        if evento.type == pygame.MOUSEWHEEL:
+            zoom = min(6.0, max(1.0, zoom * 1.15 ** evento.y))
+            escala = escala_base * zoom
+            radio_pixeles = radio_espacio_aereo_mn * escala
+            estela.fill((0, 0, 0, 0))
+            fondo_listo = None
 
         if evento.type == pygame.MOUSEBUTTONDOWN:
             mouse_x, mouse_y = evento.pos
@@ -202,6 +234,8 @@ while ejecutando:
             if modo_entrada is None:
                 if evento.key == pygame.K_w and not viento.vrb:
                     viento.variable = not viento.variable
+                elif evento.key == pygame.K_m:
+                    mapa_visible = not mapa_visible
                 elif evento.key == pygame.K_r:
                     viento = Viento(viento_aleatorio(), viento.variable)
                 elif evento.unicode == "+":
@@ -217,6 +251,7 @@ while ejecutando:
                         texto_entrada = ""
                     elif evento.key== pygame.K_v:
                         modo_entrada="velocidad"
+                        texto_entrada=""
                     elif evento.key==pygame.K_a:
                         modo_entrada="altitud"
                         texto_entrada=""
@@ -240,7 +275,7 @@ while ejecutando:
                         texto_entrada = ""
                     elif evento.unicode.isdigit():
                         texto_entrada = texto_entrada + evento.unicode
-    estela.blit(fundido, (0, 0))
+    estela.fill((0, 0, 0, 4), special_flags=pygame.BLEND_RGBA_SUB)
     if panel_abierto:
         ancho_actual = min(ancho_actual + velocidad_panel, ancho_radar + ancho_panel)
     else:
@@ -301,6 +336,11 @@ while ejecutando:
     punto_final_y = alto // 2 - radio_pixeles * math.cos(angulo_radianes)
     pygame.draw.line(estela, (30, 90, 55), (ancho_radar // 2, alto // 2), (punto_final_x, punto_final_y), 4)
 
+    pantalla.fill(color_fondo, (0, 0, ancho_radar, alto))
+    if mapa_visible:
+        if fondo_listo is None:
+            fondo_listo = preparar_fondo()
+        pantalla.blit(fondo_listo, (0, 0))
     pantalla.blit(estela, (0, 0))
 
     centro = (ancho_radar // 2, alto // 2)
@@ -378,6 +418,9 @@ while ejecutando:
     pantalla.blit(texto_t, (10, alto - 70))
     dibujar_brujula(pantalla, rosa, aguja, 70, 95, None if viento.vrb else viento.direccion)
     pygame.draw.rect(pantalla, (60, 120, 85), boton_panel, 1)
+    pygame.draw.rect(pantalla, (10, 20, 15), boton_panel)
+    pygame.draw.rect(pantalla, (10, 20, 15), boton_panel)
+    pygame.draw.rect(pantalla, (60, 120, 85), boton_panel, 1)  
     flecha_panel = fuente.render(">" if panel_abierto else "<", True, (111, 191, 138))
     pantalla.blit(flecha_panel, (boton_panel.x + 7, boton_panel.centery - flecha_panel.get_height() // 2))
     pygame.display.flip()
