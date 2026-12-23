@@ -59,6 +59,20 @@ def preparar_fondo():
     fondo.blit(mascara, (0, 0))
     return fondo
 
+def linea_discontinua(superficie, color, p1, p2, trazo=8, hueco=6):
+    dx = p2[0] - p1[0]
+    dy = p2[1] - p1[1]
+    longitud = math.hypot(dx, dy)
+    if longitud == 0:
+        return
+    ux = dx / longitud
+    uy = dy / longitud
+    d = 0
+    while d < longitud:
+        fin = min(d + trazo, longitud)
+        pygame.draw.line(superficie, color, (p1[0] + ux * d, p1[1] + uy * d), (p1[0] + ux * fin, p1[1] + uy * fin), 1)
+        d = d + trazo + hueco
+
 def calcular_distancia(x1, y1, x2, y2):
     return math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2)
 pista = LEJR["pistas"]["20"]
@@ -176,7 +190,7 @@ panel_abierto = True
 ancho_actual = ancho_radar + ancho_panel
 velocidad_panel = 40
 boton_panel = pygame.Rect(ancho_radar - 22, alto // 2 - 30, 22, 60)
-
+directos={}
 
 while ejecutando:
     tiempo_simulado = tiempo_simulado + factor_tiempo / 60
@@ -225,9 +239,18 @@ while ejecutando:
                             texto_entrada = ""
                         break
                 if not click_en_aeronave:
-                    aeronave_seleccionada = None
-                    modo_entrada = None
-                    texto_entrada = ""
+                    punto_tocado = None
+                    if aeronave_seleccionada is not None:
+                        for nombre, (fx, fy) in fijos_local.items():
+                            px, py = convertir_a_pixeles(fx, fy, ancho_radar, alto, escala)
+                            if math.sqrt((mouse_x - px) ** 2 + (mouse_y - py) ** 2) < 14:
+                                punto_tocado = nombre
+                    if punto_tocado is not None:
+                        directos[aeronave_seleccionada] = punto_tocado
+                    else:
+                        aeronave_seleccionada = None
+                        modo_entrada = None
+                        texto_entrada = ""
         if evento.type == pygame.KEYDOWN:
             if evento.key == pygame.K_TAB:
                 panel_abierto = not panel_abierto
@@ -245,6 +268,10 @@ while ejecutando:
             if aeronave_seleccionada is not None:
                 if modo_entrada is None:
                     if evento.key == pygame.K_ESCAPE:
+                        if aeronave_seleccionada in directos:
+                            del directos[aeronave_seleccionada]
+                            aeronave_seleccionada.cambiar_rumbo(round(aeronave_seleccionada.rumbo))
+                        else:
                             aeronave_seleccionada = None
                     elif evento.key== pygame.K_h:
                         modo_entrada ="rumbo"
@@ -262,6 +289,7 @@ while ejecutando:
                         if texto_entrada != "":
                             if modo_entrada=="rumbo":
                                 aeronave_seleccionada.cambiar_rumbo(int(texto_entrada))
+                                directos.pop(aeronave_seleccionada, None)
                             elif modo_entrada=="velocidad":
                                 aeronave_seleccionada.cambiar_velocidad(int(texto_entrada))
                             elif modo_entrada=="altitud":
@@ -285,6 +313,19 @@ while ejecutando:
     x_panel = ancho_radar
     viento.actualizar(factor_tiempo / 60)
     for aeronave in activas:
+        if aeronave in directos:
+            fx, fy = fijos_local[directos[aeronave]]
+            dx = fx - aeronave.x
+            dy = fy - aeronave.y
+            if math.sqrt(dx ** 2 + dy ** 2) < 0.5:
+                del directos[aeronave]
+            else:
+                rumbo_al_punto = math.degrees(math.atan2(dx, dy)) % 360
+                viento_x, viento_y = viento.vector()
+                a_rad = math.radians(rumbo_al_punto)
+                cruzado = viento_x * math.cos(a_rad) - viento_y * math.sin(a_rad)
+                correccion = math.degrees(math.asin(max(-1, min(1, cruzado / aeronave.tas))))
+                aeronave.cambiar_rumbo((rumbo_al_punto - correccion) % 360)
         aeronave.mover(factor_tiempo / 60, viento.vector())
         pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
         pygame.draw.circle(estela, (215, 240, 225), (pixel_x, pixel_y), 5)
@@ -370,8 +411,9 @@ while ejecutando:
             pygame.draw.circle(pantalla, (255, 107, 90), (pixel_x, pixel_y), 14, 2)
         else:
             color_aeronave = (215, 240, 225)
-        if aeronave == aeronave_seleccionada:
-            pygame.draw.circle(pantalla, (255, 210, 75), (pixel_x, pixel_y), 10, 2)
+        if aeronave in directos:
+            fx, fy = fijos_local[directos[aeronave]]
+            linea_discontinua(pantalla, (255, 210, 75), (pixel_x, pixel_y), convertir_a_pixeles(fx, fy, ancho_radar, alto, escala))
         linea1 = fuente.render(f"{aeronave.indicativo} {aeronave.tipo}", True, color_aeronave)
         linea2 = fuente.render(f"FL{aeronave.altitud / 100:.0f}  {aeronave.velocidad:.0f}/{aeronave.gs:.0f}", True, color_aeronave)
         pantalla.blit(linea1, (pixel_x + 10, pixel_y - 6))
@@ -417,8 +459,6 @@ while ejecutando:
     texto_t = fuente.render(f"Tiempo x{factor_tiempo}", True, (215, 240, 225))
     pantalla.blit(texto_t, (10, alto - 70))
     dibujar_brujula(pantalla, rosa, aguja, 70, 95, None if viento.vrb else viento.direccion)
-    pygame.draw.rect(pantalla, (60, 120, 85), boton_panel, 1)
-    pygame.draw.rect(pantalla, (10, 20, 15), boton_panel)
     pygame.draw.rect(pantalla, (10, 20, 15), boton_panel)
     pygame.draw.rect(pantalla, (60, 120, 85), boton_panel, 1)  
     flecha_panel = fuente.render(">" if panel_abierto else "<", True, (111, 191, 138))
