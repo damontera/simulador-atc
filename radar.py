@@ -18,7 +18,7 @@ factor_tiempo = 10
 
 pantalla = pygame.display.set_mode((ancho, alto))
 pygame.display.set_caption("Radar ATC")
-fuente = pygame.font.Font(None, 20)
+fuente = pygame.font.SysFont("consolas", 16)
 reloj = pygame.time.Clock()
 color_fondo = (7, 13, 10)
 fundido = pygame.Surface((ancho_radar, alto))
@@ -41,6 +41,73 @@ pista = LEJR["pistas"]["20"]
 contraria = LEJR["pistas"]["02"]
 lat0 = (pista["umbral"]["lat"] + contraria["umbral"]["lat"]) / 2
 lon0 = (pista["umbral"]["lon"] + contraria["umbral"]["lon"]) / 2
+
+def crear_rosa(r):
+    verde = (111, 191, 138)
+    tenue = (60, 120, 85)
+    lado = 2 * (r + 18)
+    rosa = pygame.Surface((lado, lado), pygame.SRCALPHA)
+    c = lado // 2
+    fuente_peq = pygame.font.Font(None, 15)
+    pygame.draw.circle(rosa, (10, 20, 15, 235), (c, c), r + 14)
+    pygame.draw.circle(rosa, verde, (c, c), r, 1)
+    pygame.draw.circle(rosa, tenue, (c, c), r + 14, 1)
+    for grados in range(0, 360, 10):
+        a = math.radians(grados)
+        if grados % 30 == 0:
+            largo = 9
+        else:
+            largo = 5
+        p1 = (c + (r - largo) * math.sin(a), c - (r - largo) * math.cos(a))
+        p2 = (c + r * math.sin(a), c - r * math.cos(a))
+        pygame.draw.line(rosa, verde, p1, p2, 1)
+    for grados in range(0, 360, 30):
+        a = math.radians(grados)
+        if grados == 0:
+            texto = "N"
+        elif grados == 90:
+            texto = "E"
+        elif grados == 180:
+            texto = "S"
+        elif grados == 270:
+            texto = "O"
+        else:
+            texto = str(grados // 10)
+        if texto in "NESO":
+            letra = fuente.render(texto, True, (255, 255, 255))
+        else:
+            letra = fuente_peq.render(texto, True, verde)
+        x = c + (r + 8) * math.sin(a) - letra.get_width() / 2
+        y = c - (r + 8) * math.cos(a) - letra.get_height() / 2
+        rosa.blit(letra, (x, y))
+    return rosa
+
+
+def crear_aguja(r):
+    amarillo = (255, 210, 75)
+    ampliacion = 8
+    lado = 2 * r + 10
+    grande = pygame.Surface((lado * ampliacion, lado * ampliacion), pygame.SRCALPHA)
+    c = lado * ampliacion / 2
+
+    def punto(largo, ancho):
+        return (c + ancho * ampliacion, c - largo * ampliacion)
+
+    flecha = [punto(0.85 * r, 0), punto(0.3 * r, 7), punto(0.3 * r, 3), punto(-0.6 * r, 3),
+              punto(-0.6 * r, -3), punto(0.3 * r, -3), punto(0.3 * r, -7)]
+    pygame.draw.polygon(grande, amarillo, flecha)
+    pygame.draw.circle(grande, (10, 20, 15), (c, c), 3 * ampliacion)
+    return pygame.transform.smoothscale(grande, (lado, lado))
+
+
+def dibujar_brujula(superficie, rosa, aguja, cx, cy, direccion_viento):
+    superficie.blit(rosa, (cx - rosa.get_width() // 2, cy - rosa.get_height() // 2))
+    if direccion_viento is None:
+        t = fuente.render("VRB", True, (255, 210, 75))
+        superficie.blit(t, (cx - t.get_width() / 2, cy - t.get_height() / 2))
+        return
+    girada = pygame.transform.rotozoom(aguja, -(direccion_viento + 180), 1)
+    superficie.blit(girada, (cx - girada.get_width() // 2, cy - girada.get_height() // 2))
 
 def a_local(punto):
     norte = (punto["lat"] - lat0) * 60
@@ -80,6 +147,12 @@ conflictos_previos=set()
 texto_viento = "20015KT"
 datos_viento = leer_metar(texto_viento)
 viento = (datos_viento["direccion"], datos_viento["velocidad"])
+rosa = crear_rosa(45)
+aguja = crear_aguja(45)
+panel_abierto = True
+ancho_actual = ancho_radar + ancho_panel
+velocidad_panel = 40
+boton_panel = pygame.Rect(ancho_radar - 22, alto // 2 - 30, 22, 60)
 
 while ejecutando:
     tiempo_simulado = tiempo_simulado + factor_tiempo / 60
@@ -93,8 +166,9 @@ while ejecutando:
 
         if evento.type == pygame.MOUSEBUTTONDOWN:
             mouse_x, mouse_y = evento.pos
-
-            if mouse_x >= ancho_radar:
+            if boton_panel.collidepoint(evento.pos):
+                panel_abierto = not panel_abierto
+            elif mouse_x >= ancho_radar:
                 # Clic en el panel lateral
                 for i, aeronave in enumerate(activas):
                     y_fila = 20 + i * 30
@@ -123,11 +197,13 @@ while ejecutando:
                     aeronave_seleccionada = None
                     modo_entrada = None
                     texto_entrada = ""
-        if evento.type == pygame.KEYDOWN: 
+        if evento.type == pygame.KEYDOWN:
+            if evento.key == pygame.K_TAB:
+                panel_abierto = not panel_abierto
             if aeronave_seleccionada is not None:
                 if modo_entrada is None:
                     if evento.key == pygame.K_ESCAPE:
-                            aeronave_seleccionada = None                   
+                            aeronave_seleccionada = None
                     elif evento.key== pygame.K_h:
                         modo_entrada ="rumbo"
                         texto_entrada = ""
@@ -157,10 +233,14 @@ while ejecutando:
                         texto_entrada = ""
                     elif evento.unicode.isdigit():
                         texto_entrada = texto_entrada + evento.unicode
-
-
-
     estela.blit(fundido, (0, 0))
+    if panel_abierto:
+        ancho_actual = min(ancho_actual + velocidad_panel, ancho_radar + ancho_panel)
+    else:
+        ancho_actual = max(ancho_actual - velocidad_panel, ancho_radar)
+    if pantalla.get_width() != ancho_actual:
+        pantalla = pygame.display.set_mode((ancho_actual, alto))
+    x_panel = ancho_radar
 
 
     for aeronave in activas:
@@ -248,14 +328,15 @@ while ejecutando:
             pygame.draw.circle(pantalla, (255, 210, 75), (pixel_x, pixel_y), 10, 2)
         linea1 = fuente.render(f"{aeronave.indicativo} {aeronave.tipo}", True, color_aeronave)
         linea2 = fuente.render(f"FL{aeronave.altitud / 100:.0f}  {aeronave.velocidad:.0f}/{aeronave.gs:.0f}", True, color_aeronave)
+        pantalla.blit(linea1, (pixel_x + 10, pixel_y - 6))
         pantalla.blit(linea2, (pixel_x + 10, pixel_y + 8))
 
     texto_contador = fuente.render(f"Aterrizados: {aterrizados}", True, (215, 240, 225))
-    pantalla.blit(texto_contador, (ancho_radar - 130, 10))
+    pantalla.blit(texto_contador, (ancho_radar - 190, 10))
     texto_penal = fuente.render(f"Penalizaciones: {penalizaciones}", True, (255, 138, 122))
-    pantalla.blit(texto_penal, (ancho_radar - 130, 28))
+    pantalla.blit(texto_penal, (ancho_radar - 190, 28))
 
-    pygame.draw.rect(pantalla, (10, 20, 15), (ancho_radar, 0, ancho_panel, alto))
+    pygame.draw.rect(pantalla, (10, 20, 15), (x_panel, 0, ancho_panel, alto))
 
     # Una fila por aeronave
     for i, aeronave in enumerate(activas):
@@ -266,7 +347,7 @@ while ejecutando:
             texto_rumbo = f"{aeronave.rumbo:.0f}"
         linea = f"{aeronave.indicativo} {aeronave.tipo}  HDG {texto_rumbo}  {aeronave.velocidad:.0f}/{aeronave.gs:.0f}  FL{aeronave.altitud / 100:.0f}"
         if aeronave == aeronave_seleccionada:
-            pygame.draw.rect(pantalla, (70, 70, 20), (ancho_radar + 5, y_fila - 5, ancho_panel - 10, 24))
+            pygame.draw.rect(pantalla, (70, 70, 20), (x_panel + 5, y_fila - 5, ancho_panel - 10, 24))
             color_texto = (255, 255, 0)
         elif aeronave in en_conflicto:
             color_texto = (255, 138, 122)
@@ -274,19 +355,23 @@ while ejecutando:
             color_texto = (255, 255, 255)
 
         texto_fila = fuente.render(linea, True, color_texto)
-        pantalla.blit(texto_fila, (ancho_radar + 10, y_fila))
+        pantalla.blit(texto_fila, (x_panel + 10, y_fila))
         y_separador = y_fila + 22
-        pygame.draw.line(pantalla, (80, 80, 90), (ancho_radar + 5, y_separador), (ancho - 5, y_separador), 1)
+        pygame.draw.line(pantalla, (80, 80, 90), (x_panel + 5, y_separador), (x_panel + ancho_panel - 5, y_separador), 1)
     if aeronave_seleccionada is not None:
         d_umbral = calcular_distancia(aeronave_seleccionada.x, aeronave_seleccionada.y, umbral_x, umbral_y)
         texto_d=fuente.render(f"Distancia a umbral: {d_umbral:.1f} mn", True, (215, 240, 225))
-        pantalla.blit(texto_d,(ancho_radar + 10, alto-30))                                                                       
+        pantalla.blit(texto_d,(10, alto-50))                                                                       
     if modo_entrada is not None:
         texto_modo=fuente.render(f"{modo_entrada.upper()}: {texto_entrada}", True, (255, 255, 0))
         pantalla.blit(texto_modo,(10,10))
     texto_v = fuente.render(f"Viento {texto_viento}", True, (215, 240, 225))
-    pantalla.blit(texto_v, (10, alto - 30))        
-        
+    pantalla.blit(texto_v, (10, alto - 30))
+    dibujar_brujula(pantalla, rosa, aguja, 70, 95, viento[0])
+    pygame.draw.rect(pantalla, (10, 20, 15), boton_panel)
+    pygame.draw.rect(pantalla, (60, 120, 85), boton_panel, 1)
+    flecha_panel = fuente.render(">" if panel_abierto else "<", True, (111, 191, 138))
+    pantalla.blit(flecha_panel, (boton_panel.x + 7, boton_panel.centery - flecha_panel.get_height() // 2))
     pygame.display.flip()
     reloj.tick(60)
 
