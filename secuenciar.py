@@ -22,15 +22,25 @@ class Secuencia:
         self.activa = False
         self.orden = []
         self.modo = {}
+        self.pendientes = []
+        self.t_activacion = 0
 
     def activar(self, aeronaves, tiempo):
+        self.pendientes = [a for a in aeronaves if tiempo < a.t_entrada]
         aeronaves[:] = [a for a in aeronaves if tiempo >= a.t_entrada]
+        self.t_activacion = tiempo
         self.orden = sorted(aeronaves, key=lambda a: a.altitud)
         self.modo.clear()
         self.activa = True
 
-    def desactivar(self):
+    def desactivar(self, aeronaves, tiempo):
+        retraso = tiempo - self.t_activacion
+        for a in self.pendientes:
+            a.t_entrada += retraso
+        aeronaves.extend(self.pendientes)
+        self.pendientes = []
         self.activa = False
+        return retraso
 
     def distancia_final(self, a):
         return -((a.x - self.umbral[0]) * self.direccion[0] + (a.y - self.umbral[1]) * self.direccion[1])

@@ -221,6 +221,39 @@ def dibujar_brujula(superficie, rosa, aguja, cx, cy, direccion_viento):
     girada = pygame.transform.rotozoom(aguja, -(direccion_viento + 180), 1)
     superficie.blit(girada, (cx - girada.get_width() // 2, cy - girada.get_height() // 2))
 
+def dibujar_ayuda(superficie, ancho_radar, alto):
+    lineas = [
+        ("Clic en una aeronave", "seleccionarla"),
+        ("H, cifras y Enter", "ordenar rumbo"),
+        ("V, cifras y Enter", "ordenar velocidad"),
+        ("A, cifras y Enter", "ordenar altitud"),
+        ("Clic aeronave y punto", "ir directo"),
+        ("P o botón APP", "aproximación ILS"),
+        ("ATERRIZAR TODOS", "llegada en secuencia"),
+        ("Esc", "cancelar"),
+        ("Rueda del ratón", "zoom"),
+        ("+ y -", "velocidad del tiempo"),
+        ("W y R", "viento variable y nuevo"),
+        ("M", "mostrar u ocultar mapa"),
+        ("Tab", "plegar el panel"),
+        ("Q", "terminar la partida"),
+        ("Espacio", "continuar"),
+    ]
+    ancho_caja = 540
+    alto_caja = 60 + len(lineas) * 22
+    x0 = ancho_radar // 2 - ancho_caja // 2
+    y0 = 45
+    caja = pygame.Surface((ancho_caja, alto_caja), pygame.SRCALPHA)
+    caja.fill((8, 20, 15, 230))
+    superficie.blit(caja, (x0, y0))
+    pygame.draw.rect(superficie, (60, 120, 85), (x0, y0, ancho_caja, alto_caja), 1)
+    titulo = fuente.render("CONTROLES", True, (255, 210, 75))
+    superficie.blit(titulo, (x0 + ancho_caja // 2 - titulo.get_width() // 2, y0 + 12))
+    for i, (tecla, accion) in enumerate(lineas):
+        y = y0 + 44 + i * 22
+        superficie.blit(fuente.render(tecla, True, (215, 240, 225)), (x0 + 20, y))
+        superficie.blit(fuente.render(accion, True, (150, 200, 170)), (x0 + 280, y))
+
 def a_local(punto):
     norte = (punto["lat"] - lat0) * 60
     este = (punto["lon"] - lon0) * 60 * math.cos(math.radians(lat0))
@@ -277,6 +310,7 @@ panel_abierto = True
 ancho_actual = ancho_radar + ancho_panel
 velocidad_panel = 40
 boton_panel = pygame.Rect(ancho_radar - 22, alto // 2 - 30, 22, 60)
+boton_info = pygame.Rect(ancho_radar - 36, alto - 60, 24, 24)
 directos={}
 app={}
 boton_todos = pygame.Rect(ancho_radar + 10, alto - 46, ancho_panel - 20, 34)
@@ -307,12 +341,22 @@ while ejecutando:
 
         if evento.type == pygame.MOUSEBUTTONDOWN:
             mouse_x, mouse_y = evento.pos
-            if boton_panel.collidepoint(evento.pos):
+            if boton_info.collidepoint(evento.pos):
+                pausa = not pausa
+            elif boton_panel.collidepoint(evento.pos):
                 panel_abierto = not panel_abierto
             elif mouse_x >= ancho_radar:
                 if boton_todos.collidepoint(evento.pos):
                     if llegadas.activa:
-                        llegadas.desactivar()
+                        retraso = llegadas.desactivar(aeronaves, tiempo_simulado)
+                        proxima_aparicion += retraso
+                    else:
+                        llegadas.activar(aeronaves, tiempo_simulado)
+            elif mouse_x >= ancho_radar:
+                if boton_todos.collidepoint(evento.pos):
+                    if llegadas.activa:
+                        retraso = llegadas.desactivar(aeronaves, tiempo_simulado)
+                        proxima_aparicion += retraso
                     else:
                         llegadas.activar(aeronaves, tiempo_simulado)
                 for i, aeronave in enumerate(activas):
@@ -651,10 +695,15 @@ while ejecutando:
     if pausa:
         texto_pausa = fuente.render("PAUSA  (barra espaciadora para continuar)", True, (255, 210, 75))
         pantalla.blit(texto_pausa, (ancho_radar // 2 - texto_pausa.get_width() // 2, 10))
+        dibujar_ayuda(pantalla, ancho_radar, alto)
     if mapa_visible:
         atribucion = fuente_atr.render("Mapa: IGN CC BY 4.0 | OpenStreetMap contributors", True, (120, 140, 125))
         pantalla.blit(atribucion, (ancho_radar - atribucion.get_width() - 30, alto - 16))
     dibujar_brujula(pantalla, rosa, aguja, 70, 95, None if viento.vrb else viento.direccion)
+    pygame.draw.circle(pantalla, (25, 45, 35), boton_info.center, 12)
+    pygame.draw.circle(pantalla, (111, 191, 138), boton_info.center, 12, 1)
+    texto_i = fuente.render("i", True, (215, 240, 225))
+    pantalla.blit(texto_i, (boton_info.centerx - texto_i.get_width() // 2, boton_info.centery - texto_i.get_height() // 2))
     pygame.draw.rect(pantalla, (10, 20, 15), boton_panel)
     pygame.draw.rect(pantalla, (60, 120, 85), boton_panel, 1)  
     flecha_panel = fuente.render(">" if panel_abierto else "<", True, (111, 191, 138))
