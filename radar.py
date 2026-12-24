@@ -2,7 +2,6 @@ import math
 import pygame
 import os
 import sys
-from catalogo_tipos import CATALOGO_TIPOS
 from aeropuertos import LEJR
 from simulacion import Aeronave, crear_aeronave_aleatoria
 from viento import Viento, viento_aleatorio, componentes_viento
@@ -23,7 +22,7 @@ radio_espacio_aereo_mn = 40
 factor_tiempo = 4
 
 pantalla = pygame.display.set_mode((ancho, alto))
-pygame.display.set_caption("Radar ATC")
+pygame.display.set_caption("Simulador ATC")
 fuente = pygame.font.SysFont("consolas", 16)
 fuente_atr = pygame.font.SysFont("consolas", 9)
 reloj = pygame.time.Clock()
@@ -46,7 +45,6 @@ def convertir_a_pixeles(x, y, ancho, alto, escala):
     return pixel_x, pixel_y
 
 def preparar_fondo():
-    """Compone el mapa recortado y escalado para el zoom actual."""
     f = escala / pixeles_por_mn_mapa
     zona = pygame.Rect(0, 0, ancho_radar / f, alto / f)
     zona.center = mapa.get_rect().center
@@ -100,7 +98,7 @@ def mostrar_menu():
                     if rect.collidepoint(evento.pos):
                         return valor, realista
         pantalla.fill(color_fondo)
-        titulo = fuente_titulo.render("RADAR ATC  -  JEREZ LEJR", True, (111, 191, 138))
+        titulo = fuente_titulo.render("SIMULADOR ATC  -  JEREZ LEJR", True, (111, 191, 138))
         pantalla.blit(titulo, (ancho // 2 - titulo.get_width() // 2, 60))
         subtitulo = fuente.render("Elige cuantos aviones quieres aterrizar", True, (215, 240, 225))
         pantalla.blit(subtitulo, (ancho // 2 - subtitulo.get_width() // 2, 118))
@@ -274,7 +272,6 @@ inicio_eje_y = umbral_y - dir_y * longitud_eje_mn
 fijos_local = {n: a_local(LEJR["fijos"][n]) for n in ("XETAN", "JRZ", "ARSAS")}
 fijos_local["IF"] = a_local(LEJR["ils_z_20"]["IF"])
 fijos_local["FAP"] = a_local(LEJR["ils_z_20"]["FAP"])
-#Motor creador de aeronaves dados el numeroi de las mismas y el tiempo de separación entre cada una de ellas. Se crean en el borde del radar.
 numero_de_aeronaves, modo_realista = mostrar_menu()
 continuo = numero_de_aeronaves is None
 total_aviones = numero_de_aeronaves
@@ -317,6 +314,8 @@ boton_todos = pygame.Rect(ancho_radar + 10, alto - 46, ancho_panel - 20, 34)
 llegadas = Secuencia(app, directos, "ARSAS",fijos_local["ARSAS"], (umbral_x, umbral_y), (dir_x, dir_y),rumbo_con_deriva)
 pausa = False
 fin_partida = False
+cache_filas = {}
+contador_cuadros = 0
 
 while ejecutando:
     paso = 0 if pausa else factor_tiempo / 60
@@ -352,13 +351,6 @@ while ejecutando:
                         proxima_aparicion += retraso
                     else:
                         llegadas.activar(aeronaves, tiempo_simulado)
-            elif mouse_x >= ancho_radar:
-                if boton_todos.collidepoint(evento.pos):
-                    if llegadas.activa:
-                        retraso = llegadas.desactivar(aeronaves, tiempo_simulado)
-                        proxima_aparicion += retraso
-                    else:
-                        llegadas.activar(aeronaves, tiempo_simulado)
                 for i, aeronave in enumerate(activas):
                     y_fila = 20 + i * 30
                     if rect_boton_app(i).collidepoint(evento.pos):
@@ -375,7 +367,6 @@ while ejecutando:
                             aeronave_seleccionada = aeronave
                         break
             else:
-                # Clic en el radar
                 click_en_aeronave = False
                 for aeronave in activas:
                     pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
@@ -532,10 +523,6 @@ while ejecutando:
         aeronave.mover(paso, viento.vector())
         pixel_x, pixel_y = convertir_a_pixeles(aeronave.x, aeronave.y, ancho_radar, alto, escala)
         pygame.draw.circle(estela, (215, 240, 225), (pixel_x, pixel_y), 5)
-
-    #eliminar aeronaves que se salgan del radar
-
-    #eliminar aeronaves que se salgan del radar
     for aeronave in activas:
             distancia_centro = math.sqrt(aeronave.x ** 2 + aeronave.y ** 2)
             if distancia_centro > radio_espacio_aereo_mn + 1:
@@ -649,14 +636,15 @@ while ejecutando:
 
     pygame.draw.rect(pantalla, (10, 20, 15), (x_panel, 0, ancho_panel, alto))
 
-    # Una fila por aeronave
     for i, aeronave in enumerate(activas):
         y_fila = 20 + i * 30
-        if round(aeronave.rumbo) != round(aeronave.rumbo_objetivo):
-            texto_rumbo = f"{aeronave.rumbo:.0f}>{aeronave.rumbo_objetivo:.0f}"
-        else:
-            texto_rumbo = f"{aeronave.rumbo:.0f}"
-        linea = f"{aeronave.indicativo} {aeronave.tipo}  HDG {texto_rumbo}  {aeronave.velocidad:.0f}/{aeronave.gs:.0f}  FL{aeronave.altitud / 100:.0f}"
+        if contador_cuadros % 15 == 0 or aeronave not in cache_filas:
+            if round(aeronave.rumbo) != round(aeronave.rumbo_objetivo):
+                texto_rumbo = f"{aeronave.rumbo:.0f}>{aeronave.rumbo_objetivo:.0f}"
+            else:
+                texto_rumbo = f"{aeronave.rumbo:.0f}"
+            cache_filas[aeronave] = f"{aeronave.indicativo} {aeronave.tipo}  HDG {texto_rumbo}  {aeronave.velocidad:.0f}/{aeronave.gs:.0f}  FL{aeronave.altitud / 100:.0f}"
+        linea = cache_filas[aeronave]
         if aeronave == aeronave_seleccionada:
             pygame.draw.rect(pantalla, (70, 70, 20), (x_panel + 5, y_fila - 5, ancho_panel - 10, 24))
             color_texto = (255, 255, 0)
@@ -693,7 +681,7 @@ while ejecutando:
     texto_t = fuente.render(f"Tiempo x{factor_tiempo}", True, (215, 240, 225))
     pantalla.blit(texto_t, (10, alto - 70))
     if pausa:
-        texto_pausa = fuente.render("PAUSA  (barra espaciadora para continuar)", True, (255, 210, 75))
+        texto_pausa = fuente.render("PAUSA  (barra espaciadora o i para continuar)", True, (255, 210, 75))
         pantalla.blit(texto_pausa, (ancho_radar // 2 - texto_pausa.get_width() // 2, 10))
         dibujar_ayuda(pantalla, ancho_radar, alto)
     if mapa_visible:
@@ -709,6 +697,7 @@ while ejecutando:
     flecha_panel = fuente.render(">" if panel_abierto else "<", True, (111, 191, 138))
     pantalla.blit(flecha_panel, (boton_panel.x + 7, boton_panel.centery - flecha_panel.get_height() // 2))
     pygame.display.flip()
+    contador_cuadros += 1
     reloj.tick(60)
 
 if fin_partida:
